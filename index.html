@@ -740,7 +740,7 @@
 
     .shield-token.token-movable .shield-rim {
       background: linear-gradient(145deg, #ffffff 0%, #fde047 50%, #f97316 100%);
-      filter: drop-shadow(0 0 6px #fde047) drop-shadow(0 0 12px rgba(250, 204, 21, 0.9));
+      filter: drop-shadow(0 0 4px #fde047) drop-shadow(0 0 6px rgba(250, 204, 21, 0.85));
     }
 
     .shield-token.token-movable .shield-crest {
@@ -754,10 +754,10 @@
 
     @keyframes shieldMovablePulse {
       from {
-        transform: scale(1.06) translateY(0);
+        transform: scale(1);
       }
       to {
-        transform: scale(1.32) translateY(-4px);
+        transform: scale(1.12);
       }
     }
 
@@ -1193,7 +1193,7 @@
       </header>
 
       <!-- TOP CORNERS: RED (Top-Left) & GREEN (Top-Right) -->
-      <div class="pods-grid">
+      <div class="pods-grid" id="pods-top">
         <div id="pod-red" class="player-pod glass-card">
           <div style="display: flex; align-items: center; gap: 6px; min-width: 0;">
             <div id="avatar-red" style="width: 28px; height: 28px; border-radius: 8px; background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;">
@@ -1241,7 +1241,7 @@
       </div>
 
       <!-- BOTTOM CORNERS: BLUE (Bottom-Left) & YELLOW (Bottom-Right) -->
-      <div class="pods-grid">
+      <div class="pods-grid" id="pods-bottom">
         <div id="pod-blue" class="player-pod glass-card">
           <div style="display: flex; align-items: center; gap: 6px; min-width: 0;">
             <div id="avatar-blue" style="width: 28px; height: 28px; border-radius: 8px; background: rgba(59, 130, 246, 0.2); border: 1px solid #3b82f6; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;">
@@ -1283,7 +1283,7 @@
         </div>
       </div>
 
-      <footer class="glass-card" style="padding: 5px 12px; display: flex; align-items: center; justify-content: space-between;">
+      <footer id="game-footer" class="glass-card" style="padding: 5px 12px; display: flex; align-items: center; justify-content: space-between;">
         <span style="font-size: 11px; color: var(--text-muted); font-weight: 700;">প্রতিক্রিয়া:</span>
         <div style="display: flex; gap: 8px;">
           <button type="button" onclick="sendEmoji('😂')" style="background: rgba(0, 0, 0, 0.25); border: none; border-radius: 8px; width: 28px; height: 28px; font-size: 15px; cursor: pointer;">😂</button>
@@ -2201,6 +2201,7 @@
     }
 
     async function leaveToLobby() {
+      recordAbandon();
       if (online.active) await leaveOnlineRoom(true);
       navigateTo("screen-home");
     }
@@ -2454,6 +2455,23 @@
       return yard;
     }
 
+    // নিজের (রোল করার) প্লেয়ার পড সবসময় নিচে, বুড়ো আঙুলের কাছে
+    function arrangePods() {
+      const top = document.getElementById("pods-top");
+      const bottom = document.getElementById("pods-bottom");
+      const frame = document.getElementById("board-frame");
+      if (!top || !bottom || !frame || !frame.parentNode) return;
+      const mine = online.active ? online.myColor : (state.mode === "Vs Computer" ? state.userColor : null);
+      const mineOnTop = mine === "red" || mine === "green";
+      if (mineOnTop) {
+        frame.parentNode.insertBefore(bottom, frame);
+        frame.parentNode.insertBefore(top, frame.nextSibling);
+      } else {
+        frame.parentNode.insertBefore(top, frame);
+        frame.parentNode.insertBefore(bottom, frame.nextSibling);
+      }
+    }
+
     function startMatch() {
       match.recorded = false;
       match.gen++;
@@ -2467,6 +2485,7 @@
       match.activeColors = online.active
         ? [...online.colors]
         : computeActiveColors(state.userColor, state.playerCount);
+      arrangePods();
 
       const startingArray = state.ruleMode === "Quick" ? [0, -1, -1, -1] : [-1, -1, -1, -1];
 
@@ -3118,6 +3137,28 @@
     }
 
     /* ---------- history ---------- */
+    function recordAbandon() {
+      if (match.recorded || online.finished) return;
+      if (!document.getElementById("screen-game").classList.contains("active")) return;
+      if (online.active && !online.started) return;
+      const startVal = state.ruleMode === "Quick" ? 0 : -1;
+      const moved = match.activeColors.some((c) => (match.tokens[c] || []).some((v, i) => v !== (i === 0 ? startVal : -1)));
+      if (!moved) return;
+      match.recorded = true;
+      const kind = online.active ? "online" : "offline";
+      const counted = state.mode === "Vs Computer" || online.active;
+      if (counted) {
+        const st = kind === "online" ? state.statsOn : state.stats;
+        st.played++;
+      }
+      state.history.unshift({
+        ts: Date.now(), kind, mode: state.mode, rule: state.ruleMode, n: match.activeColors.length,
+        winner: "—", res: counted ? "quit" : "na"
+      });
+      state.history = state.history.slice(0, 40);
+      persist();
+    }
+
     function recordMatch(winnerCol, humanWon) {
       if (match.recorded) return;
       match.recorded = true;
@@ -3176,7 +3217,7 @@
         left.appendChild(t2);
         const badge = document.createElement("span");
         badge.style.fontWeight = "900";
-        badge.textContent = h.res === "win" ? "✅ জয়" : h.res === "loss" ? "❌ হার" : "•";
+        badge.textContent = h.res === "win" ? "✅ জয়" : h.res === "loss" ? "❌ হার" : h.res === "quit" ? "🚪 অসমাপ্ত" : "•";
         row.appendChild(left);
         row.appendChild(badge);
         list.appendChild(row);
