@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Ludo Royal — রাজকীয় হেক্সাগনাল শিল্ড লুডো</title>
+  <meta name="theme-color" content="#170905" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <style>
     /* =========================================================================
        1. FOUR LIVE LUXURY THEMES (CSS CUSTOM PROPERTIES)
@@ -881,6 +887,25 @@
       100% { opacity: 0; transform: translate(-50%, -14px) scale(0.95); }
     }
 
+    .react-bubble.chat-bubble {
+      white-space: normal;
+      width: max-content;
+      max-width: 72%;
+      text-align: center;
+      line-height: 1.35;
+      word-break: break-word;
+      z-index: 90;
+      animation: chatBubble 7s ease-out forwards;
+    }
+
+    @keyframes chatBubble {
+      0% { opacity: 0; transform: translate(-50%, 8px) scale(0.7); }
+      4% { opacity: 1; transform: translate(-50%, 0) scale(1.07); }
+      8% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      92% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -10px) scale(0.96); }
+    }
+
     .confetti-piece {
       position: absolute;
       top: -16px;
@@ -984,16 +1009,7 @@
       </header>
 
       <main style="margin: auto 0; display: flex; flex-direction: column; gap: 14px;">
-        <div class="glass-card" style="padding: 13px 14px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(180, 83, 9, 0.28)); display: flex; align-items: center; justify-content: space-between; gap: 10px;">
-          <div>
-            <span style="background: var(--accent); color: #1e1b4b; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 6px;">৬টি লাইভ থিম</span>
-            <h2 style="font-size: 15px; font-weight: 800; margin-top: 4px;">থিম স্টুডিও</h2>
-            <p style="font-size: 11px; color: var(--text-muted);">বর্তমান: <strong id="lobby-theme-name" style="color: var(--accent);">Royal Heritage</strong></p>
-          </div>
-          <button type="button" onclick="openModal('modal-themes')" class="btn-primary-gold" style="padding: 9px 14px; font-size: 12px; flex-shrink: 0;">
-            বদলান
-          </button>
-        </div>
+        <span id="lobby-theme-name" style="display: none;"></span>
 
         <div>
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
@@ -1424,6 +1440,8 @@
             <span>📳 ভাইব্রেশন ফিডব্যাক</span>
             <input type="checkbox" id="opt-vibe-toggle" checked style="width: 18px; height: 18px;" />
           </label>
+          <button type="button" id="btn-install" onclick="installApp()" class="btn-primary-gold" style="display: none; padding: 12px; font-size: 13px;">📲 হোম স্ক্রিনে ইনস্টল করুন</button>
+          <div style="font-size: 11.5px; color: var(--text-muted); font-weight: 700; line-height: 1.5;">📴 একবার ইন্টারনেটে গেম খুললে পরে নেট ছাড়াই Pass &amp; Play ও Vs Computer চলবে।</div>
         </div>
       </div>
     </div>
@@ -1438,12 +1456,31 @@
           <div id="cloud-status" style="font-size: 11.5px; color: var(--text-muted); font-weight: 700; word-break: break-word;"></div>
           <button type="button" id="btn-cloud" onclick="cloudButton()" class="btn-primary-gold" style="padding: 10px; font-size: 13px;">🔐 Google দিয়ে লগইন</button>
         </div>
+        <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 14px;">
+          <div id="profile-photo" style="width: 80px; height: 80px; border-radius: 24px; display: flex; align-items: center; justify-content: center; font-size: 42px; flex-shrink: 0; border: 2px solid var(--accent); overflow: hidden;"></div>
+          <div style="flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+            <button type="button" onclick="openAvatarPicker()" class="btn-secondary-card" style="padding: 9px 4px; font-size: 11.5px;">🎭 অবতার</button>
+            <button type="button" onclick="document.getElementById('photo-input').click()" class="btn-secondary-card" style="padding: 9px 4px; font-size: 11.5px;">🖼️ গ্যালারি</button>
+            <button type="button" id="btn-google-photo" onclick="useGooglePhoto()" class="btn-secondary-card" style="padding: 9px 4px; font-size: 11.5px;">🔵 Google ছবি</button>
+            <button type="button" id="btn-remove-photo" onclick="removePhoto()" class="btn-secondary-card" style="padding: 9px 4px; font-size: 11.5px;">🗑️ ছবি সরান</button>
+          </div>
+        </div>
+        <input type="file" id="photo-input" accept="image/*" style="display: none;" onchange="onPhotoPicked(this)" />
         <label style="font-size: 12px; color: var(--text-muted); font-weight: 700;">আপনার নাম (সর্বোচ্চ ১২ অক্ষর)</label>
         <input type="text" id="profile-name-input" maxlength="12" autocomplete="off" spellcheck="false"
                style="width: 100%; margin: 6px 0 14px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--card-border); background: rgba(0,0,0,0.25); color: inherit; font: inherit; font-size: 14px;" />
-        <div style="font-size: 12px; color: var(--text-muted); font-weight: 700; margin-bottom: 6px;">অবতার বেছে নিন</div>
-        <div id="profile-avatar-grid" style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin-bottom: 16px;"></div>
+        <div style="height: 14px;"></div>
         <button type="button" onclick="saveProfile()" class="btn-primary-gold" style="width: 100%; padding: 12px; font-size: 14px;">✔ সেভ করুন</button>
+      </div>
+    </div>
+
+    <div id="modal-avatars" class="modal-overlay" style="z-index: 74;" onclick="backdropClose(event, 'modal-avatars')">
+      <div class="modal-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <h3 style="font-size: 17px; font-weight: 900; color: var(--accent);">🎭 অবতার বেছে নিন</h3>
+          <button type="button" onclick="closeModal('modal-avatars')" class="btn-secondary-card" style="padding: 4px 10px; font-size: 12px;">✕</button>
+        </div>
+        <div id="avatar-picker-body" style="display: flex; flex-direction: column; gap: 14px; max-height: 62dvh; overflow-y: auto;"></div>
       </div>
     </div>
 
@@ -1777,6 +1814,10 @@
     }
 
     function onStartPressed() {
+      if ((state.mode === "Online Match" || state.mode === "Play with Friends") && !navigator.onLine) {
+        showToast("ইন্টারনেট নেই — Pass & Play বা Vs Computer খেলুন");
+        return;
+      }
       if (state.mode === "Online Match") findOnlineMatch();
       else if (state.mode === "Play with Friends") openOnlineRoom(false);
       else startMatch();
@@ -1934,6 +1975,7 @@
 
     /* ---------- guest: join by code ---------- */
     async function joinOnlineRoom(code, silent) {
+      if (!navigator.onLine) { if (!silent) showToast("ইন্টারনেট নেই"); return false; }
       if (online.active) { if (!silent) showToast("আপনি ইতিমধ্যে একটি রুমে আছেন"); return false; }
       const say = (m) => { if (!silent) showToast(m); };
       try {
@@ -2552,19 +2594,19 @@
           pod.style.opacity = "1";
           rollBtn.style.visibility = "visible";
           const avEl = document.getElementById("avatar-" + col);
-          if (avEl) avEl.textContent = DEFAULT_AVATARS[col];
+          paintAvatar(avEl, DEFAULT_AVATARS[col], "", false);
           if (online.active) {
             const info = onlineInfoFor(col);
             if (col === online.myColor) {
               nameEl.textContent = "আপনি (" + capFirst(col) + ")";
-              if (avEl) avEl.textContent = state.avatar;
+              paintAvatar(avEl, state.avatar, state.photo, false);
             } else {
               nameEl.textContent = (info.name || "প্রতিপক্ষ") + " (" + capFirst(col) + ")";
               if (avEl && info.avatar) avEl.textContent = info.avatar;
             }
           } else if (state.mode === "Vs Computer" && col === state.userColor) {
             nameEl.textContent = (state.playerName || "আপনি") + " (" + capFirst(col) + ")";
-            if (avEl) avEl.textContent = state.avatar;
+            paintAvatar(avEl, state.avatar, state.photo, false);
           } else if (state.mode === "Pass & Play") {
             nameEl.textContent = "প্লেয়ার (" + capFirst(col) + ")";
           } else if (col === state.userColor) {
@@ -2948,19 +2990,26 @@
       if (r.by !== online.uid) AudioEngine.stepHop();
     }
 
-    function showReactionBubble(col, text) {
+    function showReactionBubble(col, text, ms, isChat) {
       const shell = document.getElementById("app-shell");
       const pod = document.getElementById("pod-" + col);
       if (!shell || !pod) return;
+      shell.querySelectorAll('.react-bubble[data-col="' + col + '"]').forEach((x) => x.remove());
       const s = shell.getBoundingClientRect();
       const p = pod.getBoundingClientRect();
       const b = document.createElement("div");
-      b.className = "react-bubble";
+      b.className = "react-bubble" + (isChat ? " chat-bubble" : "");
+      b.dataset.col = col;
       b.textContent = text;
-      b.style.left = (p.left - s.left + p.width / 2) + "px";
-      b.style.top = (p.bottom - s.top + 4) + "px";
+      if (isChat && CHAT_COLORS[col]) b.style.borderColor = CHAT_COLORS[col];
+      const below = (p.top - s.top) < s.height / 2; // উপরের প্লেয়ারের নিচে, নিচের প্লেয়ারের উপরে
+      if (below) b.style.top = (p.bottom - s.top + 4) + "px";
+      else b.style.bottom = (s.height - (p.top - s.top) + 4) + "px";
       shell.appendChild(b);
-      setTimeout(() => b.remove(), 2300);
+      const w = b.offsetWidth;
+      const cx = p.left - s.left + p.width / 2;
+      b.style.left = Math.max(w / 2 + 8, Math.min(s.width - w / 2 - 8, cx)) + "px";
+      setTimeout(() => b.remove(), (ms || 2300) + 100);
     }
 
     function floatEmoji(emojiChar) {
@@ -3032,14 +3081,43 @@
     const SAVE_KEY = "ludoRoyal.save.v1";
     const THEME_NAMES = { royal: "Royal Heritage", emerald: "Emerald Velvet", neon: "Midnight Neon",
                           ivory: "Daylight Ivory", sunset: "Sunset Blaze", ocean: "Deep Ocean" };
-    const AVATARS = ["🦁", "🐯", "🐉", "🦅", "🐺", "🦊", "🐼", "🐸", "👑", "🛡️", "⚔️", "🚀"];
+    const AVATAR_GROUPS = {
+      "🐾 পশু-পাখি": ["🦁", "🐯", "🐺", "🦊", "🐼", "🐸", "🦅", "🦉", "🐧", "🐙", "🦈", "🐬", "🐵", "🦄", "🐻", "🦋"],
+      "⚔️ যোদ্ধা ও রাজকীয়": ["👑", "🛡️", "⚔️", "🏹", "🥷", "🧙", "🤴", "👸", "🧛", "🧞", "🧝", "🦸"],
+      "✨ ফ্যান্টাসি ও মজা": ["🐉", "🚀", "🤖", "👽", "👻", "💀", "🎃", "😎", "🤠", "😈", "🔥", "⚡"]
+    };
+    const AVATARS = Object.values(AVATAR_GROUPS).flat();
+    const AV_GRADS = [
+      "linear-gradient(135deg, #fde047, #b45309)", "linear-gradient(135deg, #f87171, #7f1d1d)",
+      "linear-gradient(135deg, #34d399, #065f46)", "linear-gradient(135deg, #60a5fa, #1e3a8a)",
+      "linear-gradient(135deg, #c084fc, #581c87)", "linear-gradient(135deg, #fb923c, #9a3412)",
+      "linear-gradient(135deg, #2dd4bf, #115e59)", "linear-gradient(135deg, #f472b6, #831843)",
+      "linear-gradient(135deg, #a3e635, #3f6212)", "linear-gradient(135deg, #94a3b8, #1e293b)"
+    ];
+    function avatarBg(a) { const i = AVATARS.indexOf(a); return AV_GRADS[(i < 0 ? 0 : i) % AV_GRADS.length]; }
+    function validPhoto(p) {
+      return typeof p === "string" && p.length > 0 && p.length <= 9000 &&
+        (p.startsWith("data:image/jpeg;base64,") || p.startsWith("data:image/png;base64,") || /^https:\/\/[^\s"'()]+$/.test(p));
+    }
+    function paintAvatar(el, emoji, photo, useGrad) {
+      if (!el) return;
+      if (photo && validPhoto(photo)) {
+        el.textContent = "";
+        el.style.backgroundImage = 'url("' + photo + '")';
+        el.style.backgroundSize = "cover";
+        el.style.backgroundPosition = "center";
+      } else {
+        el.textContent = emoji;
+        el.style.backgroundImage = useGrad ? avatarBg(emoji) : "";
+      }
+    }
     const DEFAULT_AVATARS = { red: "🦁", green: "🐉", yellow: "🐯", blue: "🦅" };
     const REACT_EMOJIS = ["😂", "🔥", "🛡️", "😱"];
     const REACT_PHRASES = ["ভালো চাল! 👏", "দ্রুত খেলো ⏩", "আবার খেলি? 🔁", "GG 🤝", "ইশ, অল্পের জন্য 😅", "আমি আসছি! 😎"];
     const ADMIN_SALT = "ludo-royal-v1|";
     const ADMIN_HASH = "d6df1f9c09fc330e024715f730b4c2b0921b43a80207fb5fe061033371f9e9c5";
 
-    Object.assign(state, { playerName: "প্লেয়ার", avatar: "🦁", dailyDay: "", stats: { played: 0, wins: 0 }, statsOn: { played: 0, wins: 0 }, history: [],
+    Object.assign(state, { photo: "", photoSrc: "", playerName: "প্লেয়ার", avatar: "🦁", dailyDay: "", stats: { played: 0, wins: 0 }, statsOn: { played: 0, wins: 0 }, history: [],
       tokenShape: "shield", tokenCrest: "mix", tokenRim: "gold", btnStyle: "classic", diceStyle: "classic" });
     let pendingAvatar = "🦁";
 
@@ -3058,7 +3136,7 @@
           coins: state.coins, gems: state.gems, dailyDay: state.dailyDay, theme: state.themeKey,
           sound: document.getElementById("opt-sound-toggle").checked,
           vibe: document.getElementById("opt-vibe-toggle").checked,
-          name: state.playerName, avatar: state.avatar, stats: state.stats, statsOn: state.statsOn, history: state.history,
+          name: state.playerName, avatar: state.avatar, photo: state.photo, photoSrc: state.photoSrc, stats: state.stats, statsOn: state.statsOn, history: state.history,
           tokenShape: state.tokenShape, tokenCrest: state.tokenCrest, tokenRim: state.tokenRim,
           btnStyle: state.btnStyle, diceStyle: state.diceStyle
         }));
@@ -3072,7 +3150,7 @@
     }
 
     function refreshProfileUI() {
-      document.getElementById("home-avatar").textContent = state.avatar;
+      paintAvatar(document.getElementById("home-avatar"), state.avatar, state.photo, true);
       document.getElementById("home-name").textContent = state.playerName;
     }
 
@@ -3087,6 +3165,8 @@
         const nm = cleanName(d.name);
         if (nm) state.playerName = nm;
         if (AVATARS.includes(d.avatar)) state.avatar = d.avatar;
+        if (validPhoto(d.photo)) state.photo = d.photo;
+        if (["google", "gallery", "none"].includes(d.photoSrc)) state.photoSrc = d.photoSrc;
         if (d.stats && Number.isFinite(d.stats.played) && Number.isFinite(d.stats.wins)) {
           state.stats = { played: d.stats.played, wins: d.stats.wins };
         }
@@ -3142,34 +3222,152 @@
 
     /* ---------- profile ---------- */
     function openProfile() {
-      pendingAvatar = state.avatar;
       document.getElementById("profile-name-input").value = state.playerName;
-      const grid = document.getElementById("profile-avatar-grid");
-      grid.innerHTML = "";
-      AVATARS.forEach((a) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "avatar-choice" + (a === pendingAvatar ? " active-choice" : "");
-        b.textContent = a;
-        b.onclick = () => {
-          pendingAvatar = a;
-          grid.querySelectorAll(".avatar-choice").forEach((x) => x.classList.toggle("active-choice", x === b));
-        };
-        grid.appendChild(b);
-      });
+      renderProfilePreview();
       updateCloudUI();
       openModal("modal-profile");
+    }
+
+    function renderProfilePreview() {
+      paintAvatar(document.getElementById("profile-photo"), state.avatar, state.photo, true);
+      const g = document.getElementById("btn-google-photo");
+      const r = document.getElementById("btn-remove-photo");
+      if (g) g.style.display = (cloud.user && cloud.user.photoURL) ? "" : "none";
+      if (r) r.style.display = state.photo ? "" : "none";
     }
 
     function saveProfile() {
       const nm = cleanName(document.getElementById("profile-name-input").value);
       if (!nm) { showToast("একটা নাম লিখুন"); return; }
       state.playerName = nm;
-      state.avatar = pendingAvatar;
       refreshProfileUI();
       persist();
       closeModal("modal-profile");
       showToast("প্রোফাইল সেভ হয়েছে ✔");
+    }
+
+    function afterPhotoChange() {
+      persist();
+      refreshProfileUI();
+      renderProfilePreview();
+    }
+
+    function openAvatarPicker() {
+      const body = document.getElementById("avatar-picker-body");
+      body.innerHTML = "";
+      Object.keys(AVATAR_GROUPS).forEach((title) => {
+        const sec = document.createElement("div");
+        const h = document.createElement("div");
+        h.style.cssText = "font-size: 12px; font-weight: 800; color: var(--text-secondary); margin-bottom: 8px;";
+        h.textContent = title;
+        const grid = document.createElement("div");
+        grid.style.cssText = "display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;";
+        AVATAR_GROUPS[title].forEach((a) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          const sel = a === state.avatar && !state.photo;
+          b.style.cssText = "aspect-ratio: 1; border-radius: 20px; font-size: 30px; cursor: pointer; display: flex; align-items: center; justify-content: center; border: 3px solid " + (sel ? "var(--accent)" : "rgba(255,255,255,0.12)") + "; background: " + avatarBg(a) + "; box-shadow: " + (sel ? "0 0 12px var(--accent)" : "0 3px 8px rgba(0,0,0,0.35)") + ";";
+          b.textContent = a;
+          b.onclick = () => {
+            state.avatar = a;
+            state.photo = "";
+            state.photoSrc = "none";
+            afterPhotoChange();
+            closeModal("modal-avatars");
+            showToast("অবতার বদলেছে ✔");
+          };
+          grid.appendChild(b);
+        });
+        sec.appendChild(h);
+        sec.appendChild(grid);
+        body.appendChild(sec);
+      });
+      openModal("modal-avatars");
+    }
+
+    function loadImage(src, cors) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        if (cors) img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("image"));
+        img.src = src;
+      });
+    }
+
+    function imageToSquareDataUrl(img, size) {
+      const c = document.createElement("canvas");
+      c.width = c.height = size;
+      const ctx = c.getContext("2d");
+      const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, m = Math.min(w, h);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, size, size);
+      ctx.drawImage(img, (w - m) / 2, (h - m) / 2, m, m, 0, 0, size, size);
+      return c.toDataURL("image/jpeg", 0.72);
+    }
+
+    async function onPhotoPicked(input) {
+      const f = input.files && input.files[0];
+      input.value = "";
+      if (!f) return;
+      if (!/^image\//.test(f.type)) { showToast("একটা ছবির ফাইল বেছে নিন"); return; }
+      const url = URL.createObjectURL(f);
+      try {
+        const img = await loadImage(url, false);
+        state.photo = imageToSquareDataUrl(img, 80);
+        state.photoSrc = "gallery";
+        afterPhotoChange();
+        showToast("📷 ছবি সেভ হয়েছে");
+      } catch (e) {
+        showToast("এই ছবিটা খোলা যায়নি");
+      }
+      URL.revokeObjectURL(url);
+    }
+
+    async function importGooglePhoto(user) {
+      if (!user || !user.photoURL) return false;
+      const url = user.photoURL.replace(/=s\d+(-c)?$/, "=s160-c");
+      try {
+        const img = await loadImage(url, true);
+        state.photo = imageToSquareDataUrl(img, 80);
+      } catch (e) {
+        if (validPhoto(user.photoURL)) state.photo = user.photoURL; else return false;
+      }
+      state.photoSrc = "google";
+      return true;
+    }
+
+    async function useGooglePhoto() {
+      if (!cloud.user || !cloud.user.photoURL) { showToast("আগে Google দিয়ে লগইন করুন"); return; }
+      if (await importGooglePhoto(cloud.user)) { afterPhotoChange(); showToast("🔵 Google ছবি সেভ হয়েছে"); }
+      else showToast("ছবিটা আনা যায়নি");
+    }
+
+    function removePhoto() {
+      state.photo = "";
+      state.photoSrc = "none";
+      afterPhotoChange();
+      showToast("ছবি সরানো হয়েছে");
+    }
+
+    let deferredInstall = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstall = e;
+      const b = document.getElementById("btn-install");
+      if (b) b.style.display = "";
+    });
+    window.addEventListener("appinstalled", () => {
+      deferredInstall = null;
+      const b = document.getElementById("btn-install");
+      if (b) b.style.display = "none";
+    });
+    async function installApp() {
+      if (!deferredInstall) { showToast("ব্রাউজারের মেনু থেকে 'Add to Home screen' চাপুন"); return; }
+      deferredInstall.prompt();
+      try { await deferredInstall.userChoice; } catch (e) {}
+      deferredInstall = null;
+      document.getElementById("btn-install").style.display = "none";
     }
 
     /* ---------- history ---------- */
@@ -3499,7 +3697,7 @@
         AudioEngine.stepHop();
         if (!open) { chatUnread++; updateChatBadge(); }
       }
-      if (!open) showReactionBubble(r.c, text.length > 40 ? text.slice(0, 40) + "…" : text);
+      if (!open) showReactionBubble(r.c, text.length > 90 ? text.slice(0, 90) + "…" : text, 7000, true);
     }
 
     function appendChatRow(col, text, mine) {
@@ -3789,7 +3987,7 @@
       const st = document.getElementById("cloud-status");
       const btn = document.getElementById("btn-cloud");
       const tag = document.getElementById("home-rank");
-      if (tag) tag.textContent = cloud.user ? "☁️ ক্লাউডে সেভ" : "🏆 গ্র্যান্ডমাস্টার";
+      if (tag) tag.textContent = !navigator.onLine ? "📴 অফলাইন" : (cloud.user ? "☁️ ক্লাউডে সেভ" : "🏆 গ্র্যান্ডমাস্টার");
       if (!st || !btn) return;
       if (cloud.user) {
         st.textContent = "☁️ লগইন করা: " + (cloud.user.email || cloud.user.displayName || "Google") + (cloud.ready ? "" : " (সিঙ্ক হচ্ছে...)");
@@ -3805,7 +4003,8 @@
 
     function cloudPayload() {
       const data = {
-        name: state.playerName, avatar: state.avatar, coins: state.coins, gems: state.gems, dailyDay: state.dailyDay || "",
+        name: state.playerName, avatar: state.avatar, photo: state.photo || undefined, photoSrc: state.photoSrc || undefined,
+        coins: state.coins, gems: state.gems, dailyDay: state.dailyDay || "",
         theme: state.themeKey, stats: state.stats, statsOn: state.statsOn, history: state.history,
         tokenShape: state.tokenShape, tokenCrest: state.tokenCrest, tokenRim: state.tokenRim,
         btnStyle: state.btnStyle, diceStyle: state.diceStyle, updatedAt: Date.now()
@@ -3814,13 +4013,15 @@
     }
 
     function leaderboardPayload() {
-      return {
+      const o = {
         name: state.playerName, avatar: state.avatar,
         coins: Math.max(0, Math.floor(state.coins)),
         wins: state.stats.wins + state.statsOn.wins,
         played: state.stats.played + state.statsOn.played,
         ts: Date.now()
       };
+      if (!cloud.lbNoPhoto && validPhoto(state.photo) && state.photo.length <= 6000) o.photo = state.photo;
+      return o;
     }
 
     async function cloudSaveNow() {
@@ -3835,7 +4036,17 @@
         await withTimeout(fbApi.update(fbApi.ref(fbApi.db), updates), 10000);
       } catch (err) {
         console.error(err);
-        if (err && /permission/i.test(String(err.message))) showToast("ক্লাউড সেভ হয়নি — ডাটাবেস রুলস আপডেট করুন");
+        const denied = err && /permission/i.test(String(err.message));
+        // পুরনো রুলস ছবির ফিল্ড মানে না: ছবি ছাড়া লিডারবোর্ড লিখে দেখি
+        if (denied && updates["leaderboard/" + uid].photo !== undefined) {
+          delete updates["leaderboard/" + uid].photo;
+          try {
+            await withTimeout(fbApi.update(fbApi.ref(fbApi.db), updates), 10000);
+            cloud.lbNoPhoto = true;
+            return;
+          } catch (e2) { console.error(e2); }
+        }
+        if (denied) showToast("ক্লাউড সেভ হয়নি — ডাটাবেস রুলস আপডেট করুন");
       }
     }
 
@@ -3857,6 +4068,8 @@
       const nm = cleanName(d.name);
       if (nm) state.playerName = nm;
       if (AVATARS.includes(d.avatar)) state.avatar = d.avatar;
+      if (["google", "gallery", "none"].includes(d.photoSrc)) state.photoSrc = d.photoSrc;
+      if (validPhoto(d.photo)) state.photo = d.photo; else if (d.photoSrc === "none") state.photo = "";
       if (d.stats && Number.isFinite(d.stats.played) && Number.isFinite(d.stats.wins)) state.stats = { played: d.stats.played, wins: d.stats.wins };
       if (d.statsOn && Number.isFinite(d.statsOn.played) && Number.isFinite(d.statsOn.wins)) state.statsOn = { played: d.statsOn.played, wins: d.statsOn.wins };
       const hist = Array.isArray(d.history) ? d.history : (d.history && typeof d.history === "object" ? Object.values(d.history) : []);
@@ -3891,6 +4104,9 @@
           if (state.playerName === "প্লেয়ার" && user.displayName) state.playerName = cleanName(user.displayName) || state.playerName;
           refreshProfileUI();
           showToast("✅ লগইন হয়েছে — ডাটা ক্লাউডে সেভ হচ্ছে");
+        }
+        if (user.photoURL && state.photoSrc !== "gallery" && state.photoSrc !== "none") {
+          if (await importGooglePhoto(user)) { refreshProfileUI(); persist(); }
         }
         cloud.ready = true;
         updateCloudUI();
@@ -3954,8 +4170,8 @@
         rank.style.cssText = "width: 26px; font-weight: 900; text-align: center;";
         rank.textContent = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : String(i + 1);
         const av = document.createElement("div");
-        av.style.fontSize = "20px";
-        av.textContent = AVATARS.includes(r.v.avatar) ? r.v.avatar : "🦁";
+        av.style.cssText = "width: 34px; height: 34px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; overflow: hidden;";
+        paintAvatar(av, AVATARS.includes(r.v.avatar) ? r.v.avatar : "🦁", r.v.photo, true);
         const nm = document.createElement("div");
         nm.style.cssText = "flex: 1; min-width: 0; font-weight: 800; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;";
         nm.textContent = (cleanName(r.v.name) || "প্লেয়ার") + (mine ? " (আপনি)" : "");
@@ -4040,6 +4256,11 @@
     window.onload = function () {
       loadSaved();
       updateCloudUI();
+      window.addEventListener("online", updateCloudUI);
+      window.addEventListener("offline", updateCloudUI);
+      if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      }
       if (cloudFlag()) initCloudAuth().catch(() => {});
       runSplashSequence();
       ["red", "green", "yellow", "blue"].forEach((col) => setDicePips(col, 6));
