@@ -969,7 +969,7 @@
           </div>
           <div onclick="openProfile()" style="cursor: pointer;">
             <div id="home-name" style="font-weight: 800; font-size: 14px;">RoyalShield</div>
-            <div style="font-size: 11px; color: var(--accent); font-weight: 700;">🏆 গ্র্যান্ডমাস্টার</div>
+            <div id="home-rank" style="font-size: 11px; color: var(--accent); font-weight: 700;">🏆 গ্র্যান্ডমাস্টার</div>
           </div>
         </div>
 
@@ -1039,7 +1039,7 @@
         </div>
       </main>
 
-      <footer class="glass-card" style="padding: 8px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px;">
+      <footer class="glass-card" style="padding: 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;">
         <button type="button" onclick="openModal('modal-themes')" class="btn-secondary-card" style="padding: 10px 2px; font-size: 10.5px;">
           🎨 থিম
         </button>
@@ -1051,6 +1051,9 @@
         </button>
         <button type="button" onclick="openHistory()" class="btn-secondary-card" style="padding: 10px 2px; font-size: 10.5px;">
           📊 হিস্ট্রি
+        </button>
+        <button type="button" onclick="openLeaderboard()" class="btn-secondary-card" style="padding: 10px 2px; font-size: 10.5px;">
+          🏆 র‍্যাঙ্ক
         </button>
         <button type="button" onclick="openModal('modal-settings')" class="btn-secondary-card" style="padding: 10px 2px; font-size: 10.5px;">
           ⚙️ সেটিংস
@@ -1431,12 +1434,31 @@
           <h3 style="font-size: 17px; font-weight: 900; color: var(--accent);">👤 আমার প্রোফাইল</h3>
           <button type="button" onclick="closeModal('modal-profile')" class="btn-secondary-card" style="padding: 4px 10px; font-size: 12px;">✕</button>
         </div>
+        <div class="glass-card" style="padding: 10px 12px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px;">
+          <div id="cloud-status" style="font-size: 11.5px; color: var(--text-muted); font-weight: 700; word-break: break-word;"></div>
+          <button type="button" id="btn-cloud" onclick="cloudButton()" class="btn-primary-gold" style="padding: 10px; font-size: 13px;">🔐 Google দিয়ে লগইন</button>
+        </div>
         <label style="font-size: 12px; color: var(--text-muted); font-weight: 700;">আপনার নাম (সর্বোচ্চ ১২ অক্ষর)</label>
         <input type="text" id="profile-name-input" maxlength="12" autocomplete="off" spellcheck="false"
                style="width: 100%; margin: 6px 0 14px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--card-border); background: rgba(0,0,0,0.25); color: inherit; font: inherit; font-size: 14px;" />
         <div style="font-size: 12px; color: var(--text-muted); font-weight: 700; margin-bottom: 6px;">অবতার বেছে নিন</div>
         <div id="profile-avatar-grid" style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin-bottom: 16px;"></div>
         <button type="button" onclick="saveProfile()" class="btn-primary-gold" style="width: 100%; padding: 12px; font-size: 14px;">✔ সেভ করুন</button>
+      </div>
+    </div>
+
+    <div id="modal-leaderboard" class="modal-overlay" onclick="backdropClose(event, 'modal-leaderboard')">
+      <div class="modal-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <h3 style="font-size: 17px; font-weight: 900; color: var(--accent);">🏆 লিডারবোর্ড</h3>
+          <button type="button" onclick="closeModal('modal-leaderboard')" class="btn-secondary-card" style="padding: 4px 10px; font-size: 12px;">✕</button>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
+          <button type="button" id="lb-tab-wins" onclick="setLbTab('wins')" class="selectable-option active-choice" style="font-size: 12.5px; font-weight: 800;">🏆 সর্বোচ্চ জয়</button>
+          <button type="button" id="lb-tab-coins" onclick="setLbTab('coins')" class="selectable-option" style="font-size: 12.5px; font-weight: 800;">🪙 সর্বোচ্চ কয়েন</button>
+        </div>
+        <div id="lb-note" style="font-size: 11.5px; color: var(--text-muted); font-weight: 700; margin-bottom: 8px;"></div>
+        <div id="lb-list" style="display: flex; flex-direction: column; gap: 6px; max-height: 50dvh; overflow-y: auto;"></div>
       </div>
     </div>
 
@@ -1805,15 +1827,27 @@
       ]);
     }
 
+    let firebaseAppPromise = null;
+    function loadFirebaseApp() {
+      if (!firebaseAppPromise) {
+        const base = "https://www.gstatic.com/firebasejs/" + FIREBASE_VERSION + "/";
+        firebaseAppPromise = import(base + "firebase-app.js")
+          .then((appMod) => ({ app: appMod.initializeApp(FIREBASE_CONFIG) }))
+          .catch((err) => { firebaseAppPromise = null; throw err; });
+      }
+      return firebaseAppPromise;
+    }
+
     function loadFirebaseDb() {
       if (!firebaseDbPromise) {
         const base = "https://www.gstatic.com/firebasejs/" + FIREBASE_VERSION + "/";
         firebaseDbPromise = Promise.all([
-          import(base + "firebase-app.js"),
+          loadFirebaseApp(),
           import(base + "firebase-database.js")
-        ]).then(([appMod, dbMod]) => {
-          const app = appMod.initializeApp(FIREBASE_CONFIG);
+        ]).then(([appRes, dbMod]) => {
+          const app = appRes.app;
           fbApi = {
+            query: dbMod.query, orderByChild: dbMod.orderByChild, limitToLast: dbMod.limitToLast, update: dbMod.update,
             db: dbMod.getDatabase(app),
             ref: dbMod.ref, get: dbMod.get, set: dbMod.set, push: dbMod.push,
             remove: dbMod.remove, onValue: dbMod.onValue, onChildAdded: dbMod.onChildAdded,
@@ -3029,6 +3063,7 @@
           btnStyle: state.btnStyle, diceStyle: state.diceStyle
         }));
       } catch (e) { /* storage unavailable (private mode): game still works */ }
+      scheduleCloudSave();
     }
 
     function refreshWallet() {
@@ -3122,6 +3157,7 @@
         };
         grid.appendChild(b);
       });
+      updateCloudUI();
       openModal("modal-profile");
     }
 
@@ -3677,6 +3713,260 @@
       if (manual) showToast("🎙️ ভয়েস বন্ধ");
     }
 
+
+    /* ---------- Google লগইন, ক্লাউড সেভ ও লিডারবোর্ড ---------- */
+    const CLOUD_FLAG = "ludoRoyal.cloud.v1";
+    const cloud = { user: null, authApi: null, auth: null, ready: false, saveTimer: null, initPromise: null, busy: false };
+    let lbTab = "wins";
+
+    function cloudFlag(on) {
+      try { if (on === undefined) return localStorage.getItem(CLOUD_FLAG) === "1"; if (on) localStorage.setItem(CLOUD_FLAG, "1"); else localStorage.removeItem(CLOUD_FLAG); } catch (e) {}
+      return false;
+    }
+
+    function initCloudAuth() {
+      if (!cloud.initPromise) {
+        const base = "https://www.gstatic.com/firebasejs/" + FIREBASE_VERSION + "/";
+        cloud.initPromise = Promise.all([loadFirebaseDb(), import(base + "firebase-auth.js")]).then(async ([api, authMod]) => {
+          const appRes = await loadFirebaseApp();
+          cloud.authApi = authMod;
+          cloud.auth = authMod.getAuth(appRes.app);
+          authMod.onAuthStateChanged(cloud.auth, (u) => { onCloudUser(u); });
+          return true;
+        }).catch((err) => {
+          cloud.initPromise = null;
+          throw err;
+        });
+      }
+      return cloud.initPromise;
+    }
+
+    async function cloudSignIn() {
+      if (cloud.busy) return;
+      cloud.busy = true;
+      updateCloudUI();
+      try {
+        await withTimeout(initCloudAuth(), 15000);
+        const provider = new cloud.authApi.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        try {
+          await cloud.authApi.signInWithPopup(cloud.auth, provider);
+        } catch (err) {
+          const code = err && err.code;
+          if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment" || code === "auth/web-storage-unsupported") {
+            cloudFlag(true);
+            await cloud.authApi.signInWithRedirect(cloud.auth, provider);
+            return;
+          }
+          throw err;
+        }
+        cloudFlag(true);
+      } catch (err) {
+        const code = err && err.code;
+        if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") showToast("লগইন বাতিল হয়েছে");
+        else if (code === "auth/unauthorized-domain") showToast("এই ডোমেইন Firebase এ অনুমোদিত নয়");
+        else if (code === "auth/operation-not-allowed") showToast("Firebase এ Google সাইন-ইন চালু করুন");
+        else showToast("লগইন হয়নি — নেট দেখে আবার চেষ্টা করুন");
+        console.error(err);
+      }
+      cloud.busy = false;
+      updateCloudUI();
+    }
+
+    async function cloudSignOut() {
+      try {
+        if (cloud.auth) await cloud.authApi.signOut(cloud.auth);
+      } catch (e) { console.error(e); }
+      cloudFlag(false);
+      showToast("লগআউট হয়েছে");
+    }
+
+    function cloudButton() {
+      if (cloud.user) cloudSignOut(); else cloudSignIn();
+    }
+
+    function updateCloudUI() {
+      const st = document.getElementById("cloud-status");
+      const btn = document.getElementById("btn-cloud");
+      const tag = document.getElementById("home-rank");
+      if (tag) tag.textContent = cloud.user ? "☁️ ক্লাউডে সেভ" : "🏆 গ্র্যান্ডমাস্টার";
+      if (!st || !btn) return;
+      if (cloud.user) {
+        st.textContent = "☁️ লগইন করা: " + (cloud.user.email || cloud.user.displayName || "Google") + (cloud.ready ? "" : " (সিঙ্ক হচ্ছে...)");
+        btn.textContent = "লগআউট";
+        btn.className = "btn-secondary-card";
+      } else {
+        st.textContent = "লগইন করলে কয়েন ক্লাউডে সেভ থাকবে আর লিডারবোর্ডে নাম উঠবে।";
+        btn.textContent = cloud.busy ? "অপেক্ষা করুন..." : "🔐 Google দিয়ে লগইন";
+        btn.className = "btn-primary-gold";
+      }
+      btn.disabled = cloud.busy;
+    }
+
+    function cloudPayload() {
+      const data = {
+        name: state.playerName, avatar: state.avatar, coins: state.coins, gems: state.gems, dailyDay: state.dailyDay || "",
+        theme: state.themeKey, stats: state.stats, statsOn: state.statsOn, history: state.history,
+        tokenShape: state.tokenShape, tokenCrest: state.tokenCrest, tokenRim: state.tokenRim,
+        btnStyle: state.btnStyle, diceStyle: state.diceStyle, updatedAt: Date.now()
+      };
+      return JSON.parse(JSON.stringify(data));
+    }
+
+    function leaderboardPayload() {
+      return {
+        name: state.playerName, avatar: state.avatar,
+        coins: Math.max(0, Math.floor(state.coins)),
+        wins: state.stats.wins + state.statsOn.wins,
+        played: state.stats.played + state.statsOn.played,
+        ts: Date.now()
+      };
+    }
+
+    async function cloudSaveNow() {
+      if (!cloud.user || !cloud.ready || !fbApi) return;
+      clearTimeout(cloud.saveTimer);
+      cloud.saveTimer = null;
+      const uid = cloud.user.uid;
+      const updates = {};
+      updates["users/" + uid] = cloudPayload();
+      updates["leaderboard/" + uid] = leaderboardPayload();
+      try {
+        await withTimeout(fbApi.update(fbApi.ref(fbApi.db), updates), 10000);
+      } catch (err) {
+        console.error(err);
+        if (err && /permission/i.test(String(err.message))) showToast("ক্লাউড সেভ হয়নি — ডাটাবেস রুলস আপডেট করুন");
+      }
+    }
+
+    function scheduleCloudSave() {
+      if (!cloud.user || !cloud.ready) return;
+      clearTimeout(cloud.saveTimer);
+      cloud.saveTimer = setTimeout(cloudSaveNow, 2000);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && cloud.saveTimer) cloudSaveNow();
+    });
+
+    function applyCloudDoc(d) {
+      if (Number.isFinite(d.coins)) state.coins = Math.max(0, Math.floor(d.coins));
+      if (Number.isFinite(d.gems)) state.gems = Math.max(0, Math.floor(d.gems));
+      if (typeof d.dailyDay === "string") state.dailyDay = d.dailyDay;
+      if (THEME_NAMES[d.theme]) state.themeKey = d.theme;
+      const nm = cleanName(d.name);
+      if (nm) state.playerName = nm;
+      if (AVATARS.includes(d.avatar)) state.avatar = d.avatar;
+      if (d.stats && Number.isFinite(d.stats.played) && Number.isFinite(d.stats.wins)) state.stats = { played: d.stats.played, wins: d.stats.wins };
+      if (d.statsOn && Number.isFinite(d.statsOn.played) && Number.isFinite(d.statsOn.wins)) state.statsOn = { played: d.statsOn.played, wins: d.statsOn.wins };
+      const hist = Array.isArray(d.history) ? d.history : (d.history && typeof d.history === "object" ? Object.values(d.history) : []);
+      state.history = hist.filter((h) => h && typeof h === "object").slice(0, 40);
+      state.tokenShape = pickKey(TOKEN_SHAPES, d.tokenShape, state.tokenShape);
+      state.tokenCrest = pickKey(TOKEN_CRESTS, d.tokenCrest, state.tokenCrest);
+      state.tokenRim = pickKey(TOKEN_RIMS, d.tokenRim, state.tokenRim);
+      state.btnStyle = pickKey(BTN_STYLES, d.btnStyle, state.btnStyle);
+      state.diceStyle = pickKey(DICE_STYLES, d.diceStyle, state.diceStyle);
+      state.dailyClaimed = state.dailyDay === todayKey();
+      document.getElementById("daily-reward-btn").textContent = state.dailyClaimed ? "✓ রিওয়ার্ড সংগৃহীত" : document.getElementById("daily-reward-btn").textContent;
+      applyTheme(state.themeKey);
+      refreshWallet();
+      refreshProfileUI();
+      applyStyles();
+    }
+
+    async function onCloudUser(user) {
+      cloud.user = user || null;
+      cloud.ready = false;
+      updateCloudUI();
+      if (!user) return;
+      try {
+        const api = await loadFirebaseDb();
+        const snap = await withTimeout(api.get(api.ref(api.db, "users/" + user.uid)), 12000);
+        const d = snap.val();
+        if (d && typeof d === "object") {
+          applyCloudDoc(d);
+          persist();
+          showToast("☁️ ক্লাউড থেকে আপনার ডাটা এসেছে");
+        } else {
+          if (state.playerName === "প্লেয়ার" && user.displayName) state.playerName = cleanName(user.displayName) || state.playerName;
+          refreshProfileUI();
+          showToast("✅ লগইন হয়েছে — ডাটা ক্লাউডে সেভ হচ্ছে");
+        }
+        cloud.ready = true;
+        updateCloudUI();
+        await cloudSaveNow();
+      } catch (err) {
+        console.error(err);
+        cloud.ready = false;
+        showToast("ক্লাউড ডাটা আনা যায়নি — নেট বা রুলস দেখুন");
+        updateCloudUI();
+      }
+    }
+
+    async function openLeaderboard() {
+      openModal("modal-leaderboard");
+      updateLbTabs();
+      renderLeaderboard();
+    }
+
+    function setLbTab(t) { lbTab = t; updateLbTabs(); renderLeaderboard(); }
+    function updateLbTabs() {
+      document.getElementById("lb-tab-wins").classList.toggle("active-choice", lbTab === "wins");
+      document.getElementById("lb-tab-coins").classList.toggle("active-choice", lbTab === "coins");
+    }
+
+    async function renderLeaderboard() {
+      const list = document.getElementById("lb-list");
+      const note = document.getElementById("lb-note");
+      const tab = lbTab;
+      list.innerHTML = "";
+      note.textContent = cloud.user ? "" : "নিজের নাম তালিকায় তুলতে প্রোফাইল থেকে Google লগইন করুন।";
+      const msg = document.createElement("div");
+      msg.style.cssText = "text-align:center; font-size:12.5px; color: var(--text-muted); padding: 18px 0;";
+      msg.textContent = "লোড হচ্ছে...";
+      list.appendChild(msg);
+      let rows = [];
+      try {
+        const api = await withTimeout(loadFirebaseDb(), 12000);
+        const q = api.query(api.ref(api.db, "leaderboard"), api.orderByChild(tab), api.limitToLast(20));
+        const snap = await withTimeout(api.get(q), 12000);
+        snap.forEach((child) => { rows.push({ uid: child.key, v: child.val() }); });
+      } catch (err) {
+        console.error(err);
+        if (tab !== lbTab) return;
+        msg.textContent = "লিডারবোর্ড আনা যায়নি — নেট বা রুলস দেখুন";
+        return;
+      }
+      if (tab !== lbTab) return;
+      rows = rows.filter((r) => r.v && typeof r.v === "object" && Number.isFinite(r.v[tab])).sort((a, b) => b.v[tab] - a.v[tab]);
+      list.innerHTML = "";
+      if (!rows.length) {
+        msg.textContent = "এখনো কেউ তালিকায় নেই। প্রথম হোন!";
+        list.appendChild(msg);
+        return;
+      }
+      rows.forEach((r, i) => {
+        const mine = cloud.user && r.uid === cloud.user.uid;
+        const row = document.createElement("div");
+        row.className = "glass-card";
+        row.style.cssText = "padding: 8px 12px; display: flex; align-items: center; gap: 10px;" + (mine ? " border-color: var(--accent);" : "");
+        const rank = document.createElement("div");
+        rank.style.cssText = "width: 26px; font-weight: 900; text-align: center;";
+        rank.textContent = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : String(i + 1);
+        const av = document.createElement("div");
+        av.style.fontSize = "20px";
+        av.textContent = AVATARS.includes(r.v.avatar) ? r.v.avatar : "🦁";
+        const nm = document.createElement("div");
+        nm.style.cssText = "flex: 1; min-width: 0; font-weight: 800; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;";
+        nm.textContent = (cleanName(r.v.name) || "প্লেয়ার") + (mine ? " (আপনি)" : "");
+        const val = document.createElement("div");
+        val.style.cssText = "font-weight: 900; color: var(--accent); font-size: 13px;";
+        val.textContent = (tab === "coins" ? "🪙 " : "🏆 ") + Math.floor(r.v[tab]).toLocaleString();
+        row.appendChild(rank); row.appendChild(av); row.appendChild(nm); row.appendChild(val);
+        list.appendChild(row);
+      });
+    }
+
     /* ---------- confetti ---------- */
     function launchConfetti() {
       if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -3749,6 +4039,8 @@
 
     window.onload = function () {
       loadSaved();
+      updateCloudUI();
+      if (cloudFlag()) initCloudAuth().catch(() => {});
       runSplashSequence();
       ["red", "green", "yellow", "blue"].forEach((col) => setDicePips(col, 6));
     };
