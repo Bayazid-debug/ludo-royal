@@ -1,0 +1,3716 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ludo Royal — রাজকীয় হেক্সাগনাল শিল্ড লুডো</title>
+  <style>
+    /* =========================================================================
+       1. FOUR LIVE LUXURY THEMES (CSS CUSTOM PROPERTIES)
+       ========================================================================= */
+    :root,
+    [data-theme="royal"] {
+      --outer-bg: radial-gradient(circle at 50% 0%, #3b1c12 0%, #140805 100%);
+      --shell-bg: linear-gradient(180deg, #2b130c 0%, #170905 100%);
+      --shell-border: rgba(251, 191, 36, 0.45);
+      --pattern-dot: rgba(251, 191, 36, 0.08);
+      --card-bg: rgba(46, 20, 12, 0.88);
+      --card-border: rgba(251, 191, 36, 0.28);
+      --text-primary: #fffbeb;
+      --text-secondary: #fde68a;
+      --text-muted: rgba(253, 230, 138, 0.72);
+      --accent: #fbbf24;
+      --board-frame: linear-gradient(135deg, #fde047 0%, #b45309 48%, #78350f 78%, #f59e0b 100%);
+      --board-bg: #fffaf0;
+      --cell-border: rgba(120, 53, 15, 0.24);
+      --yard-bg: #fffbeb;
+      --star-color: #92400e;
+      --c-red: #dc2626;
+      --c-green: #059669;
+      --c-yellow: #eab308;
+      --c-blue: #2563eb;
+      --dice-bg: linear-gradient(145deg, #fffbeb 0%, #fde68a 100%);
+      --dice-shadow: #92400e;
+      --pip-color: #451a03;
+    }
+
+    [data-theme="emerald"] {
+      --outer-bg: radial-gradient(circle at 50% 0%, #064e3b 0%, #02241b 100%);
+      --shell-bg: linear-gradient(180deg, #053b2d 0%, #021d16 100%);
+      --shell-border: rgba(250, 204, 21, 0.45);
+      --pattern-dot: rgba(52, 211, 153, 0.09);
+      --card-bg: rgba(4, 45, 34, 0.88);
+      --card-border: rgba(250, 204, 21, 0.3);
+      --text-primary: #ecfdf5;
+      --text-secondary: #a7f3d0;
+      --text-muted: rgba(167, 243, 208, 0.72);
+      --accent: #facc15;
+      --board-frame: linear-gradient(135deg, #fef08a 0%, #ca8a04 50%, #eab308 100%);
+      --board-bg: #f0fdf4;
+      --cell-border: rgba(6, 78, 59, 0.24);
+      --yard-bg: #ffffff;
+      --star-color: #065f46;
+      --c-red: #e11d48;
+      --c-green: #10b981;
+      --c-yellow: #f59e0b;
+      --c-blue: #0284c7;
+      --dice-bg: linear-gradient(145deg, #ffffff 0%, #d1fae5 100%);
+      --dice-shadow: #065f46;
+      --pip-color: #022c22;
+    }
+
+    [data-theme="neon"] {
+      --outer-bg: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #050714 100%);
+      --shell-bg: linear-gradient(180deg, #0f172a 0%, #050816 100%);
+      --shell-border: rgba(56, 189, 248, 0.45);
+      --pattern-dot: rgba(56, 189, 248, 0.09);
+      --card-bg: rgba(15, 23, 42, 0.9);
+      --card-border: rgba(56, 189, 248, 0.3);
+      --text-primary: #f8fafc;
+      --text-secondary: #7dd3fc;
+      --text-muted: rgba(148, 163, 184, 0.82);
+      --accent: #38bdf8;
+      --board-frame: linear-gradient(135deg, #22d3ee 0%, #a855f7 52%, #f43f5e 100%);
+      --board-bg: #111827;
+      --cell-border: rgba(56, 189, 248, 0.24);
+      --yard-bg: #090d1a;
+      --star-color: #38bdf8;
+      --c-red: #f43f5e;
+      --c-green: #10b981;
+      --c-yellow: #facc15;
+      --c-blue: #0ea5e9;
+      --dice-bg: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+      --dice-shadow: #0284c7;
+      --pip-color: #38bdf8;
+    }
+
+    [data-theme="ivory"] {
+      --outer-bg: radial-gradient(circle at 50% 0%, #fef3c7 0%, #d97706 100%);
+      --shell-bg: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      --shell-border: rgba(180, 83, 9, 0.42);
+      --pattern-dot: rgba(180, 83, 9, 0.07);
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --card-border: rgba(217, 119, 6, 0.28);
+      --text-primary: #1e293b;
+      --text-secondary: #92400e;
+      --text-muted: #64748b;
+      --accent: #d97706;
+      --board-frame: linear-gradient(135deg, #d97706 0%, #92400e 50%, #b45309 100%);
+      --board-bg: #ffffff;
+      --cell-border: rgba(15, 23, 42, 0.18);
+      --yard-bg: #f8fafc;
+      --star-color: #64748b;
+      --c-red: #ef4444;
+      --c-green: #16a34a;
+      --c-yellow: #eab308;
+      --c-blue: #2563eb;
+      --dice-bg: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+      --dice-shadow: #64748b;
+      --pip-color: #0f172a;
+    }
+
+    /* =========================================================================
+       2. RESET & MOBILE-FIRST APP SHELL
+       ========================================================================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+      background: var(--outer-bg);
+      color: var(--text-primary);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    #app-shell {
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      max-height: 920px;
+      position: relative;
+      overflow: hidden;
+      background: var(--shell-bg);
+      background-image:
+        radial-gradient(var(--pattern-dot) 1.5px, transparent 1.5px),
+        radial-gradient(var(--pattern-dot) 1.5px, transparent 1.5px);
+      background-size: 26px 26px;
+      background-position: 0 0, 13px 13px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75), 0 0 0 1.5px var(--shell-border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 520px) {
+      #app-shell {
+        height: 94dvh;
+        border-radius: 28px;
+        border: 2px solid var(--shell-border);
+      }
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      padding: 16px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      z-index: 1;
+    }
+
+    .screen.active {
+      display: flex;
+      z-index: 10;
+      animation: screenFadeIn 0.25s ease-out;
+    }
+
+    @keyframes screenFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      backdrop-filter: blur(8px);
+    }
+
+    #screen-game .glass-card { backdrop-filter: none; }
+    button, .dice-cube { touch-action: manipulation; }
+
+    .btn-primary-gold {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 52%, #d97706 100%);
+      color: #261100;
+      border: none;
+      border-radius: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow:
+        0 4px 0 #92400e,
+        0 8px 18px rgba(245, 158, 11, 0.35),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.75);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .btn-primary-gold:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #92400e;
+    }
+
+    .btn-secondary-card {
+      background: var(--card-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.24);
+      transition: transform 0.1s ease;
+    }
+
+    .btn-secondary-card:active {
+      transform: translateY(2px);
+    }
+
+    #toast-msg {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      white-space: nowrap;
+      max-width: 92%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       3. SPLASH, LOBBY & MATCH SETUP STYLES
+       ========================================================================= */
+    #screen-splash {
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      padding: 28px 22px;
+    }
+
+    .emblem-frame {
+      width: 112px;
+      height: 112px;
+      border-radius: 26px;
+      padding: 8px;
+      background: linear-gradient(135deg, #fde68a, #f59e0b, #92400e);
+      box-shadow: 0 20px 38px rgba(0, 0, 0, 0.65);
+      position: relative;
+      margin: 0 auto 18px;
+      animation: emblemFloat 2.6s ease-in-out infinite;
+    }
+
+    @keyframes emblemFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .emblem-quads {
+      width: 100%;
+      height: 100%;
+      background: #0f172a;
+      border-radius: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+    }
+
+    .emblem-quad {
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      color: #ffffff;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+
+    .mode-tile {
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 20px;
+      padding: 15px;
+      text-align: left;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 118px;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.35);
+      transition: transform 0.14s ease;
+    }
+
+    .mode-tile:active {
+      transform: scale(0.96);
+    }
+
+    .mode-badge-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      margin-bottom: 10px;
+    }
+
+    .selectable-option {
+      background: rgba(0, 0, 0, 0.25);
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+      border-radius: 14px;
+      padding: 11px 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.16s ease;
+    }
+
+    .selectable-option.active-choice {
+      border-color: var(--accent);
+      background: rgba(251, 191, 36, 0.18);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.24);
+    }
+
+    /* =========================================================================
+       4. GAMEPLAY SCREEN, CORNER DICE PODS & STRICT 15x15 GRID
+       ========================================================================= */
+    #screen-game {
+      padding: 9px 11px;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .pods-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .player-pod {
+      padding: 6px 8px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border: 2px solid var(--card-border);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .pod-active-red {
+      border-color: #ef4444;
+      box-shadow: 0 0 15px rgba(239, 68, 68, 0.65);
+      transform: scale(1.02);
+    }
+
+    .pod-active-green {
+      border-color: #10b981;
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.65);
+      transform: scale(1.02);
+    }
+
+    .pod-active-yellow {
+      border-color: #facc15;
+      box-shadow: 0 0 15px rgba(250, 204, 21, 0.65);
+      transform: scale(1.02);
+    }
+
+    .pod-active-blue {
+      border-color: #3b82f6;
+      box-shadow: 0 0 15px rgba(59, 130, 246, 0.65);
+      transform: scale(1.02);
+    }
+
+    .dice-cube {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--dice-bg);
+      box-shadow: 0 3px 0 var(--dice-shadow), 0 6px 12px rgba(0, 0, 0, 0.42);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 5px;
+      gap: 2px;
+      cursor: pointer;
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      flex-shrink: 0;
+    }
+
+    .dice-cube.dice-disabled {
+      opacity: 0.36;
+      cursor: not-allowed;
+      filter: grayscale(0.45);
+    }
+
+    .dice-cube.dice-spinning {
+      animation: diceTumble 0.45s ease-in-out;
+    }
+
+    @keyframes diceTumble {
+      0% { transform: rotate(0deg) scale(1); }
+      35% { transform: rotate(-20deg) scale(1.18); }
+      70% { transform: rotate(22deg) scale(1.18); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    .dice-pip {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--pip-color);
+      opacity: 0;
+    }
+
+    .dice-pip.pip-on {
+      opacity: 1;
+    }
+
+    .dice-pip.pip-accent {
+      background: #dc2626;
+    }
+
+    .action-roll-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 2px;
+      display: inline-block;
+      background: var(--pc, #dc2626);
+      color: var(--pt, #ffffff);
+    }
+
+    /* ---- চাল বাটন ডিজাইন ---- */
+    .action-roll-btn[data-btn="pill"] { border-radius: 999px; padding: 4px 11px; box-shadow: 0 2px 0 rgba(0,0,0,0.45); }
+    .action-roll-btn[data-btn="outline"] { background: transparent; color: var(--pc); border: 1.5px solid var(--pc); }
+    .action-roll-btn[data-btn="neon"] { background: rgba(0,0,0,0.4); color: var(--pc); border: 1px solid var(--pc); box-shadow: 0 0 8px var(--pc), inset 0 0 5px var(--pc); text-shadow: 0 0 6px var(--pc); }
+    .action-roll-btn[data-btn="chunky"] { border-radius: 10px; padding: 4px 10px; background: linear-gradient(180deg, rgba(255,255,255,0.4), rgba(255,255,255,0) 55%), var(--pc); box-shadow: 0 3px 0 rgba(0,0,0,0.5); }
+    .action-roll-btn[data-btn="square"] { border-radius: 2px; border: 1px solid rgba(255,255,255,0.65); letter-spacing: 0.4px; }
+    .action-roll-btn[data-btn="gold"] { background: linear-gradient(180deg, #fde047, #d97706); color: #261100; box-shadow: 0 2px 0 #92400e; }
+    .action-roll-btn[data-btn="glass"] { background: rgba(255,255,255,0.14); color: var(--pc); border: 1px solid rgba(255,255,255,0.35); }
+
+    /* ---- ডাইস ডিজাইন ---- */
+    .dice-cube[data-dice="ivory"] { background: linear-gradient(145deg, #ffffff, #e5e7eb); --pip-color: #111827; --dice-shadow: #9ca3af; }
+    .dice-cube[data-dice="gold"] { background: linear-gradient(145deg, #fde047, #b45309); --pip-color: #3b1d00; --dice-shadow: #78350f; }
+    .dice-cube[data-dice="dark"] { background: linear-gradient(145deg, #334155, #0f172a); --pip-color: #f8fafc; --dice-shadow: #020617; }
+    .dice-cube[data-dice="ruby"] { background: linear-gradient(145deg, #fb7185, #9f1239); --pip-color: #ffffff; --dice-shadow: #4c0519; }
+    .dice-cube[data-dice="sapphire"] { background: linear-gradient(145deg, #60a5fa, #1e3a8a); --pip-color: #ffffff; --dice-shadow: #172554; }
+    .dice-cube[data-dice="round"] { border-radius: 50%; }
+    .dice-cube[data-dice="glass"] { background: rgba(255,255,255,0.12); --pip-color: var(--accent); --dice-shadow: rgba(0,0,0,0.5); border-color: var(--accent); }
+    .dice-cube[data-dice="dark"] .dice-pip.pip-accent,
+    .dice-cube[data-dice="ruby"] .dice-pip.pip-accent,
+    .dice-cube[data-dice="sapphire"] .dice-pip.pip-accent { background: #fde047; }
+
+    .action-roll-btn.ready-pulse {
+      animation: rollPulse 0.85s infinite alternate ease-in-out;
+    }
+
+    @keyframes rollPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.07); }
+    }
+
+    #board-frame {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-width: min(92vw, 415px);
+      margin: 0 auto;
+      padding: 6px;
+      border-radius: 18px;
+      background: var(--board-frame);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65), inset 0 2px 3px rgba(255, 255, 255, 0.65);
+    }
+
+    #ludo-grid {
+      width: 100%;
+      height: 100%;
+      background: var(--board-bg);
+      border-radius: 13px;
+      display: grid;
+      grid-template-columns: repeat(15, minmax(0, 1fr));
+      grid-template-rows: repeat(15, minmax(0, 1fr));
+      grid-auto-flow: dense;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .track-cell {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      border: 0.5px solid var(--cell-border);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .bg-red { background: var(--c-red); }
+    .bg-green { background: var(--c-green); }
+    .bg-yellow { background: var(--c-yellow); }
+    .bg-blue { background: var(--c-blue); }
+
+    .safe-star::before {
+      content: "★";
+      font-size: clamp(10px, 2.5vw, 14px);
+      line-height: 1;
+      color: var(--star-color);
+      opacity: 0.72;
+      position: absolute;
+      pointer-events: none;
+    }
+
+    .bg-red.safe-star::before,
+    .bg-green.safe-star::before,
+    .bg-blue.safe-star::before {
+      color: #ffffff;
+      opacity: 0.95;
+    }
+
+    .bg-yellow.safe-star::before {
+      color: #422006;
+      opacity: 0.92;
+    }
+
+    .entry-marker::before {
+      font-size: clamp(8px, 2.1vw, 11px);
+      font-weight: 900;
+      line-height: 1;
+      position: absolute;
+      pointer-events: none;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+    }
+
+    .entry-red::before { content: "➤"; color: #ffffff; }
+    .entry-green::before { content: "▼"; color: #ffffff; }
+    .entry-yellow::before { content: "◄"; color: #422006; }
+    .entry-blue::before { content: "▲"; color: #ffffff; }
+
+    .lane-arrow::before {
+      font-size: clamp(8px, 1.9vw, 10px);
+      line-height: 1;
+      position: absolute;
+      pointer-events: none;
+    }
+
+    .lane-right::before { content: "➔"; color: var(--c-red); }
+    .lane-down::before { content: "⬇"; color: var(--c-green); }
+    .lane-left::before { content: "⬅"; color: var(--c-yellow); }
+    .lane-up::before { content: "⬆"; color: var(--c-blue); }
+
+    .home-yard {
+      grid-column-end: span 6;
+      grid-row-end: span 6;
+      width: 100%;
+      height: 100%;
+      padding: 13%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+    }
+
+    .home-yard-box {
+      width: 100%;
+      height: 100%;
+      background: var(--yard-bg);
+      border-radius: 18%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 15%;
+      padding: 16%;
+      box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.25);
+    }
+
+    .yard-socket {
+      width: 100%;
+      height: 100%;
+      border-radius: 26%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35);
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      position: relative;
+    }
+
+    /* 3x3 Center Home: triangles face their home-lane arms (green top, yellow right, blue bottom, red left) */
+    .finish-center {
+      grid-row: 7 / span 3;
+      grid-column: 7 / span 3;
+      width: 100%;
+      height: 100%;
+      background: conic-gradient(
+        from -45deg,
+        var(--c-green) 0deg 90deg,
+        var(--c-yellow) 90deg 180deg,
+        var(--c-blue) 180deg 270deg,
+        var(--c-red) 270deg 360deg
+      );
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 4;
+    }
+
+    .finish-center::after {
+      content: "✦";
+      font-size: clamp(14px, 3.2vw, 18px);
+      color: #ffffff;
+      z-index: 2;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.75);
+      pointer-events: none;
+    }
+
+    /* =========================================================================
+       5. HEXAGONAL SHIELD + STAR-CREST TOKENS
+       ========================================================================= */
+    .shield-token {
+      width: 86%;
+      height: 86%;
+      max-width: 26px;
+      max-height: 26px;
+      position: relative;
+      z-index: 15;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+
+    .shield-rim {
+      width: 100%;
+      height: 100%;
+      clip-path: polygon(50% 0%, 96% 24%, 96% 76%, 50% 100%, 4% 76%, 4% 24%);
+      background: linear-gradient(145deg, #fef9c3 0%, #f59e0b 52%, #78350f 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
+    }
+
+    .shield-gem {
+      width: 100%;
+      height: 100%;
+      clip-path: polygon(50% 2%, 95% 25%, 95% 75%, 50% 98%, 5% 75%, 5% 25%);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .shield-gem::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(50% 0%, 100% 26%, 50% 54%, 0% 26%);
+      background: rgba(255, 255, 255, 0.34);
+      pointer-events: none;
+    }
+
+    .shield-crest {
+      position: relative;
+      z-index: 2;
+      font-size: clamp(8.5px, 2.1vw, 11.5px);
+      line-height: 1;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+      pointer-events: none;
+    }
+
+    .token-red .shield-gem {
+      background: linear-gradient(165deg, #fb7185 0%, #dc2626 55%, #7f1d1d 100%);
+    }
+
+    .token-green .shield-gem {
+      background: linear-gradient(165deg, #34d399 0%, #059669 55%, #064e3b 100%);
+    }
+
+    .token-yellow .shield-gem {
+      background: linear-gradient(165deg, #fde047 0%, #eab308 55%, #713f12 100%);
+    }
+
+    .token-yellow .shield-crest {
+      color: #291500;
+      text-shadow: 0 1px 1px rgba(255, 255, 255, 0.65);
+    }
+
+    .token-blue .shield-gem {
+      background: linear-gradient(165deg, #60a5fa 0%, #2563eb 55%, #1e3a8a 100%);
+    }
+
+    .shield-token.token-movable {
+      z-index: 30;
+      animation: shieldMovablePulse 0.55s infinite alternate ease-in-out;
+    }
+
+    .shield-token.token-movable .shield-rim {
+      background: linear-gradient(145deg, #ffffff 0%, #fde047 50%, #f97316 100%);
+      filter: drop-shadow(0 0 6px #fde047) drop-shadow(0 0 12px rgba(250, 204, 21, 0.9));
+    }
+
+    .shield-token.token-movable .shield-crest {
+      color: #fef08a;
+    }
+
+    .token-yellow.token-movable .shield-crest {
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+    }
+
+    @keyframes shieldMovablePulse {
+      from {
+        transform: scale(1.06) translateY(0);
+      }
+      to {
+        transform: scale(1.32) translateY(-4px);
+      }
+    }
+
+    .cell-stacked .shield-token {
+      width: 55%;
+      height: 55%;
+      margin: -2px;
+    }
+
+    /* =========================================================================
+       6. MODALS & FLOATING EMOJI REACTIONS
+       ========================================================================= */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 8, 20, 0.85);
+      backdrop-filter: blur(6px);
+      z-index: 65;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 390px;
+      background: var(--shell-bg);
+      color: var(--text-primary);
+      border: 1.5px solid var(--shell-border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.85);
+      max-height: 85dvh;
+      overflow-y: auto;
+    }
+
+    .emoji-pop {
+      position: absolute;
+      font-size: 30px;
+      pointer-events: none;
+      z-index: 80;
+      animation: emojiFloatUp 1.35s ease-out forwards;
+    }
+
+    [data-theme="sunset"] {
+      --outer-bg: radial-gradient(circle at 50% 0%, #4a1d3d 0%, #12060f 100%);
+      --shell-bg: linear-gradient(180deg, #2a0e24 0%, #12060f 100%);
+      --shell-border: rgba(251, 146, 60, 0.5);
+      --pattern-dot: rgba(251, 146, 60, 0.08);
+      --card-bg: rgba(42, 14, 36, 0.9);
+      --card-border: rgba(251, 146, 60, 0.3);
+      --text-primary: #fff7ed;
+      --text-secondary: #fdba74;
+      --text-muted: rgba(253, 186, 116, 0.72);
+      --accent: #fb923c;
+      --board-frame: linear-gradient(135deg, #f97316 0%, #db2777 55%, #7c3aed 100%);
+      --board-bg: #2a1020;
+      --cell-border: rgba(251, 146, 60, 0.25);
+      --yard-bg: #1c0916;
+      --star-color: #fb923c;
+      --c-red: #ef4444;
+      --c-green: #22c55e;
+      --c-yellow: #facc15;
+      --c-blue: #3b82f6;
+      --dice-bg: linear-gradient(145deg, #4a1d3d 0%, #2a0e24 100%);
+      --dice-shadow: #c2410c;
+      --pip-color: #fdba74;
+    }
+
+    [data-theme="ocean"] {
+      --outer-bg: radial-gradient(circle at 50% 0%, #0c4a6e 0%, #020617 100%);
+      --shell-bg: linear-gradient(180deg, #082f49 0%, #020617 100%);
+      --shell-border: rgba(45, 212, 191, 0.5);
+      --pattern-dot: rgba(45, 212, 191, 0.08);
+      --card-bg: rgba(8, 47, 73, 0.9);
+      --card-border: rgba(45, 212, 191, 0.3);
+      --text-primary: #f0fdfa;
+      --text-secondary: #5eead4;
+      --text-muted: rgba(153, 246, 228, 0.72);
+      --accent: #2dd4bf;
+      --board-frame: linear-gradient(135deg, #06b6d4 0%, #0ea5e9 50%, #14b8a6 100%);
+      --board-bg: #0b2a3b;
+      --cell-border: rgba(45, 212, 191, 0.25);
+      --yard-bg: #04141f;
+      --star-color: #2dd4bf;
+      --c-red: #f43f5e;
+      --c-green: #34d399;
+      --c-yellow: #fde047;
+      --c-blue: #38bdf8;
+      --dice-bg: linear-gradient(145deg, #0c4a6e 0%, #082f49 100%);
+      --dice-shadow: #0f766e;
+      --pip-color: #5eead4;
+    }
+
+    .react-bubble {
+      position: absolute;
+      transform: translateX(-50%);
+      z-index: 85;
+      pointer-events: none;
+      background: var(--card-bg);
+      border: 1px solid var(--accent);
+      color: var(--text-primary);
+      padding: 6px 11px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      animation: bubblePop 2.2s ease-out forwards;
+    }
+
+    @keyframes bubblePop {
+      0% { opacity: 0; transform: translate(-50%, 8px) scale(0.7); }
+      12% { opacity: 1; transform: translate(-50%, 0) scale(1.08); }
+      85% { opacity: 1; transform: translate(-50%, -4px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -14px) scale(0.95); }
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -16px;
+      width: 8px;
+      height: 14px;
+      border-radius: 2px;
+      z-index: 95;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      to { transform: translateY(105vh) rotate(720deg); }
+    }
+
+    .avatar-choice {
+      font-size: 22px;
+      padding: 8px 0;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    .avatar-choice.active-choice {
+      border-color: var(--accent);
+      background: rgba(251, 191, 36, 0.18);
+    }
+
+    @keyframes emojiFloatUp {
+      0% { opacity: 0; transform: translateY(10px) scale(0.5); }
+      25% { opacity: 1; transform: translateY(-10px) scale(1.2); }
+      100% { opacity: 0; transform: translateY(-62px) scale(0.85); }
+    }
+  </style>
+</head>
+<body data-theme="royal">
+  <div id="app-shell">
+
+    <!-- Toast Notification -->
+    <div id="toast-msg">🛡️ লুডো রয়্যালে স্বাগতম!</div>
+
+    <!-- =====================================================================
+         SCREEN 1: SPLASH SCREEN
+         ===================================================================== -->
+    <section id="screen-splash" class="screen active">
+      <div style="width: 100%; display: flex; justify-content: flex-end;">
+        <button type="button" onclick="skipSplash()" class="btn-primary-gold" style="padding: 8px 15px; font-size: 12px;">
+          এখনই শুরু করুন (Skip) ➔
+        </button>
+      </div>
+
+      <div style="margin: auto 0;">
+        <div class="emblem-frame">
+          <div style="position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-size: 24px; color: var(--accent);">✦</div>
+          <div class="emblem-quads">
+            <div class="emblem-quad" style="background: #dc2626;">⬡</div>
+            <div class="emblem-quad" style="background: #059669;">⬡</div>
+            <div class="emblem-quad" style="background: #2563eb;">⬡</div>
+            <div class="emblem-quad" style="background: #eab308;">⬡</div>
+          </div>
+        </div>
+        <h1 style="font-size: 35px; font-weight: 900; color: var(--accent); letter-spacing: 0.8px;">LUDO ROYAL</h1>
+        <p style="font-size: 14px; color: var(--text-secondary); margin-top: 4px;">হেক্সাগনাল শিল্ড লুডো গেম</p>
+      </div>
+
+      <div style="width: 100%; max-width: 280px;">
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">
+          <span id="splash-label">বোর্ড প্রস্তুত হচ্ছে...</span>
+          <span id="splash-pct">0%</span>
+        </div>
+        <div style="width: 100%; height: 10px; background: rgba(0, 0, 0, 0.4); border-radius: 999px; overflow: hidden; border: 1px solid rgba(251, 191, 36, 0.4);">
+          <div id="splash-fill" style="height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #fde047); transition: width 0.15s;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SCREEN 2: HOME / LOBBY SCREEN
+         ===================================================================== -->
+    <section id="screen-home" class="screen" style="justify-content: space-between;">
+      <header class="glass-card" style="padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div id="home-avatar" onclick="openProfile()" style="width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, #fde047, #b45309); display: flex; align-items: center; justify-content: center; font-size: 22px; color: #261100; font-weight: 900; cursor: pointer;">
+            🦁
+          </div>
+          <div onclick="openProfile()" style="cursor: pointer;">
+            <div id="home-name" style="font-weight: 800; font-size: 14px;">RoyalShield</div>
+            <div style="font-size: 11px; color: var(--accent); font-weight: 700;">🏆 গ্র্যান্ডমাস্টার</div>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <div style="background: rgba(0, 0, 0, 0.3); padding: 5px 9px; border-radius: 11px; border: 1px solid rgba(251, 191, 36, 0.3); font-size: 11.5px; font-weight: 800;">
+            🪙 <span id="lobby-coins">15,000</span>
+          </div>
+          <div style="background: rgba(0, 0, 0, 0.3); padding: 5px 9px; border-radius: 11px; border: 1px solid rgba(56, 189, 248, 0.35); font-size: 11.5px; font-weight: 800;">
+            💎 <span id="lobby-gems">120</span>
+          </div>
+        </div>
+      </header>
+
+      <main style="margin: auto 0; display: flex; flex-direction: column; gap: 14px;">
+        <div class="glass-card" style="padding: 13px 14px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(180, 83, 9, 0.28)); display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+          <div>
+            <span style="background: var(--accent); color: #1e1b4b; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 6px;">৬টি লাইভ থিম</span>
+            <h2 style="font-size: 15px; font-weight: 800; margin-top: 4px;">থিম স্টুডিও</h2>
+            <p style="font-size: 11px; color: var(--text-muted);">বর্তমান: <strong id="lobby-theme-name" style="color: var(--accent);">Royal Heritage</strong></p>
+          </div>
+          <button type="button" onclick="openModal('modal-themes')" class="btn-primary-gold" style="padding: 9px 14px; font-size: 12px; flex-shrink: 0;">
+            বদলান
+          </button>
+        </div>
+
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <span style="font-size: 12px; font-weight: 800; color: var(--text-secondary);">খেলার মোড বেছে নিন</span>
+            <button type="button" id="daily-reward-btn" onclick="claimDailyReward()" style="background: none; border: none; color: #34d399; font-size: 11px; font-weight: 800; cursor: pointer;">
+              🎁 ডেইলি রিওয়ার্ড (+৫০০ 🪙)
+            </button>
+          </div>
+
+          <div class="mode-grid">
+            <button type="button" onclick="openSetupForMode('Pass & Play')" class="mode-tile" style="background: linear-gradient(135deg, #f43f5e, #9f1239);">
+              <div class="mode-badge-icon">👥</div>
+              <div>
+                <div style="font-size: 15px; font-weight: 800;">Pass & Play</div>
+                <div style="font-size: 11px; opacity: 0.9;">অফলাইন (২, ৩, ৪ জন)</div>
+              </div>
+            </button>
+
+            <button type="button" onclick="openSetupForMode('Vs Computer')" class="mode-tile" style="background: linear-gradient(135deg, #10b981, #065f46);">
+              <div class="mode-badge-icon">🤖</div>
+              <div>
+                <div style="font-size: 15px; font-weight: 800;">Vs Computer</div>
+                <div style="font-size: 11px; opacity: 0.9;">স্মার্ট বট AI এর সাথে</div>
+              </div>
+            </button>
+
+            <button type="button" onclick="openSetupForMode('Online Match')" class="mode-tile" style="background: linear-gradient(135deg, #3b82f6, #1e40af);">
+              <div class="mode-badge-icon">🌐</div>
+              <div>
+                <div style="font-size: 15px; font-weight: 800;">Online Match</div>
+                <div style="font-size: 11px; opacity: 0.9;">অনলাইন র‍্যান্ডম ম্যাচ</div>
+              </div>
+            </button>
+
+            <button type="button" onclick="openSetupForMode('Play with Friends')" class="mode-tile" style="background: linear-gradient(135deg, #f59e0b, #b45309);">
+              <div class="mode-badge-icon">🤝</div>
+              <div>
+                <div style="font-size: 15px; font-weight: 800;">Play with Friends</div>
+                <div style="font-size: 11px; opacity: 0.9;">প্রাইভেট রুম কোড</div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <footer class="glass-card" style="padding: 8px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px;">
+        <button type="button" onclick="openModal('modal-themes')" class="btn-secondary-card" style="padding: 10px 2px; font-size: 10.5px;">
+          🎨 থিম
+        </button>
+        <button type="button" onclick="openStyleStudio()" class="btn-secondary-card" style="padding: 10px 2px; font-size: 10.5px;">
+          🛡️ গুটি
+        </button>
+        <button type="button" onclick="openModal('modal-howtoplay')" class="btn-secondary-card" style="padding: 10px 2px; font-size: 10.5px;">
+          📖 নিয়ম
+        </button>
+        <button type="button" onclick="openHistory()" class="btn-secondary-card" style="padding: 10px 2px; font-size: 10.5px;">
+          📊 হিস্ট্রি
+        </button>
+        <button type="button" onclick="openModal('modal-settings')" class="btn-secondary-card" style="padding: 10px 2px; font-size: 10.5px;">
+          ⚙️ সেটিংস
+        </button>
+      </footer>
+    </section>
+
+    <!-- =====================================================================
+         SCREEN 3: MATCH SETUP SCREEN
+         ===================================================================== -->
+    <section id="screen-setup" class="screen" style="justify-content: space-between; gap: 10px;">
+      <header style="display: flex; align-items: center; justify-content: space-between;">
+        <button type="button" onclick="navigateTo('screen-home')" class="btn-secondary-card" style="padding: 8px 13px; font-size: 12px;">
+          ⬅ ফিরে যান
+        </button>
+        <div style="text-align: center;">
+          <div style="font-size: 10px; color: var(--accent); font-weight: 800;">ম্যাচ সেটআপ</div>
+          <h2 id="setup-mode-heading" style="font-size: 16px; font-weight: 800;">Pass & Play</h2>
+        </div>
+        <div style="width: 72px;"></div>
+      </header>
+
+      <main style="margin: auto 0; display: flex; flex-direction: column; gap: 10px;">
+        <div class="glass-card" style="padding: 12px;">
+          <div style="font-size: 12px; font-weight: 800; color: var(--text-secondary); margin-bottom: 8px;">
+            ১. খেলার নিয়ম মোড (Classic vs Quick)
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <button type="button" id="opt-rule-classic" onclick="selectRuleMode('Classic')" class="selectable-option active-choice" style="text-align: left;">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--accent);">🛡️ Classic মোড</div>
+              <div style="font-size: 10.5px; color: var(--text-muted); margin-top: 3px; line-height: 1.35;">
+                সব ৪টি গুটি ঘরে, ৬ এ নামবে, ৪টি হোমে নিলে জয়
+              </div>
+            </button>
+            <button type="button" id="opt-rule-quick" onclick="selectRuleMode('Quick')" class="selectable-option" style="text-align: left;">
+              <div style="font-size: 12.5px; font-weight: 800; color: #38bdf8;">⚡ Quick মোড</div>
+              <div style="font-size: 10.5px; color: var(--text-muted); margin-top: 3px; line-height: 1.35;">
+                ১টি গুটি শুরুতেই বাইরে, ১টি হোমে নিলেই জয়
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="glass-card" style="padding: 12px;">
+          <div style="font-size: 12px; font-weight: 800; color: var(--text-secondary); margin-bottom: 8px;">
+            ২. প্লেয়ার সংখ্যা নির্বাচন
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+            <button type="button" id="opt-count-2" onclick="selectPlayerCount(2)" class="selectable-option active-choice">
+              <div style="font-size: 15px;">👥</div>
+              <div style="font-size: 12px; font-weight: 800; margin-top: 2px;">২ প্লেয়ার</div>
+            </button>
+            <button type="button" id="opt-count-3" onclick="selectPlayerCount(3)" class="selectable-option">
+              <div style="font-size: 15px;">👨‍👩‍👦</div>
+              <div style="font-size: 12px; font-weight: 800; margin-top: 2px;">৩ প্লেয়ার</div>
+            </button>
+            <button type="button" id="opt-count-4" onclick="selectPlayerCount(4)" class="selectable-option">
+              <div style="font-size: 15px;">👨‍👩‍👧‍👦</div>
+              <div style="font-size: 12px; font-weight: 800; margin-top: 2px;">৪ প্লেয়ার</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="glass-card" style="padding: 12px;">
+          <div style="font-size: 12px; font-weight: 800; color: var(--text-secondary); margin-bottom: 8px;">
+            ৩. আপনার শিল্ড গুটির রঙ বাছুন
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
+            <button type="button" id="opt-color-red" onclick="selectPlayerColor('red')" class="selectable-option active-choice">
+              <div class="shield-token token-red" style="width: 24px; height: 24px; margin: 0 auto 4px; cursor: default;">
+                <div class="shield-rim"><div class="shield-gem"><span class="shield-crest">★</span></div></div>
+              </div>
+              <div style="font-size: 11px; font-weight: 800;">Red</div>
+            </button>
+            <button type="button" id="opt-color-green" onclick="selectPlayerColor('green')" class="selectable-option">
+              <div class="shield-token token-green" style="width: 24px; height: 24px; margin: 0 auto 4px; cursor: default;">
+                <div class="shield-rim"><div class="shield-gem"><span class="shield-crest">★</span></div></div>
+              </div>
+              <div style="font-size: 11px; font-weight: 800;">Green</div>
+            </button>
+            <button type="button" id="opt-color-yellow" onclick="selectPlayerColor('yellow')" class="selectable-option">
+              <div class="shield-token token-yellow" style="width: 24px; height: 24px; margin: 0 auto 4px; cursor: default;">
+                <div class="shield-rim"><div class="shield-gem"><span class="shield-crest">★</span></div></div>
+              </div>
+              <div style="font-size: 11px; font-weight: 800;">Yellow</div>
+            </button>
+            <button type="button" id="opt-color-blue" onclick="selectPlayerColor('blue')" class="selectable-option">
+              <div class="shield-token token-blue" style="width: 24px; height: 24px; margin: 0 auto 4px; cursor: default;">
+                <div class="shield-rim"><div class="shield-gem"><span class="shield-crest">★</span></div></div>
+              </div>
+              <div style="font-size: 11px; font-weight: 800;">Blue</div>
+            </button>
+          </div>
+        </div>
+
+        <div id="room-code-card" class="glass-card" style="display: none; padding: 10px 12px; align-items: center; justify-content: space-between; gap: 8px;">
+          <div>
+            <div style="font-size: 10px; color: var(--text-muted); font-weight: 700;">রুম কোড</div>
+            <div id="room-code-display" style="font-size: 13.5px; font-weight: 900; color: var(--accent); letter-spacing: 1.5px;">ROYAL842</div>
+          </div>
+          <button type="button" onclick="copyRoomCode()" class="btn-secondary-card" style="padding: 7px 12px; font-size: 11.5px;">
+            📋 কপি কোড
+          </button>
+        </div>
+
+        <div id="join-room-box" class="glass-card" style="display: none; padding: 10px 12px; align-items: center; gap: 8px;">
+          <input type="text" id="join-room-input" placeholder="রুম কোড লিখুন" maxlength="12"
+                 autocomplete="off" autocapitalize="characters" spellcheck="false"
+                 style="flex: 1; min-width: 0; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--card-border); background: rgba(0,0,0,0.25); color: inherit; font: inherit; font-size: 13px; letter-spacing: 1px; text-transform: uppercase;" />
+          <button type="button" id="btn-join-room" onclick="joinGame()" class="btn-secondary-card" style="padding: 9px 12px; font-size: 11.5px; white-space: nowrap;">
+            জয়েন গেম
+          </button>
+        </div>
+      </main>
+
+      <button type="button" id="btn-start-match" onclick="onStartPressed()" class="btn-primary-gold" style="width: 100%; padding: 14px; font-size: 15.5px;">
+        🎲 খেলা শুরু করুন
+      </button>
+    </section>
+
+    <!-- =====================================================================
+         SCREEN 4: MAIN GAMEPLAY SCREEN (CORNER DICE PODS + 15x15 BOARD)
+         ===================================================================== -->
+    <section id="screen-game" class="screen">
+      <header style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+        <button type="button" onclick="openModal('modal-pause')" class="btn-secondary-card" style="padding: 7px 11px; font-size: 11.5px;">
+          ⏸ বিরতি
+        </button>
+
+        <div class="glass-card" style="padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 800; display: flex; align-items: center; gap: 6px;">
+          <span id="hud-mode-pill" style="color: var(--accent);">Classic • 2P</span>
+          <span style="opacity: 0.4;">|</span>
+          <span id="hud-turn-label">Red এর চাল</span>
+        </div>
+
+        <div id="voice-box" style="width: 64px; display: flex; justify-content: flex-end; gap: 4px; visibility: hidden;">
+          <button type="button" id="btn-voice" onclick="toggleVoice()" class="btn-secondary-card" style="width: 30px; height: 30px; padding: 0; font-size: 14px;">🎙️</button>
+          <button type="button" id="btn-mute" onclick="toggleMute()" class="btn-secondary-card" style="display: none; width: 30px; height: 30px; padding: 0; font-size: 14px;">🔊</button>
+        </div>
+      </header>
+
+      <!-- TOP CORNERS: RED (Top-Left) & GREEN (Top-Right) -->
+      <div class="pods-grid">
+        <div id="pod-red" class="player-pod glass-card">
+          <div style="display: flex; align-items: center; gap: 6px; min-width: 0;">
+            <div id="avatar-red" style="width: 28px; height: 28px; border-radius: 8px; background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;">
+              🦁
+            </div>
+            <div style="min-width: 0;">
+              <div id="name-red" style="font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Red</div>
+              <div id="progress-red" style="font-size: 10px; color: #f87171; font-weight: 700;">হোমে: 0/4</div>
+              <button type="button" id="btn-roll-red" onclick="onPlayerRollAction('red')" class="action-roll-btn" style="--pc: #dc2626; --pt: #ffffff;">
+                🎲 চাল দিন
+              </button>
+            </div>
+          </div>
+          <div id="dice-red" onclick="onPlayerRollAction('red')" class="dice-cube">
+            <span class="dice-pip"></span><span class="dice-pip"></span><span class="dice-pip"></span>
+            <span class="dice-pip"></span><span class="dice-pip pip-on pip-accent"></span><span class="dice-pip"></span>
+            <span class="dice-pip"></span><span class="dice-pip"></span><span class="dice-pip"></span>
+          </div>
+        </div>
+
+        <div id="pod-green" class="player-pod glass-card">
+          <div id="dice-green" onclick="onPlayerRollAction('green')" class="dice-cube">
+            <span class="dice-pip"></span><span class="dice-pip"></span><span class="dice-pip"></span>
+            <span class="dice-pip"></span><span class="dice-pip pip-on pip-accent"></span><span class="dice-pip"></span>
+            <span class="dice-pip"></span><span class="dice-pip"></span><span class="dice-pip"></span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px; min-width: 0; text-align: right;">
+            <div style="min-width: 0;">
+              <div id="name-green" style="font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Green</div>
+              <div id="progress-green" style="font-size: 10px; color: #34d399; font-weight: 700;">হোমে: 0/4</div>
+              <button type="button" id="btn-roll-green" onclick="onPlayerRollAction('green')" class="action-roll-btn" style="--pc: #059669; --pt: #ffffff;">
+                🎲 চাল দিন
+              </button>
+            </div>
+            <div id="avatar-green" style="width: 28px; height: 28px; border-radius: 8px; background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;">
+              🐉
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 15x15 BOARD CONTAINER -->
+      <div id="board-frame">
+        <div id="ludo-grid"></div>
+      </div>
+
+      <!-- BOTTOM CORNERS: BLUE (Bottom-Left) & YELLOW (Bottom-Right) -->
+      <div class="pods-grid">
+        <div id="pod-blue" class="player-pod glass-card">
+          <div style="display: flex; align-items: center; gap: 6px; min-width: 0;">
+            <div id="avatar-blue" style="width: 28px; height: 28px; border-radius: 8px; background: rgba(59, 130, 246, 0.2); border: 1px solid #3b82f6; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;">
+              🦅
+            </div>
+            <div style="min-width: 0;">
+              <div id="name-blue" style="font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Blue</div>
+              <div id="progress-blue" style="font-size: 10px; color: #60a5fa; font-weight: 700;">হোমে: 0/4</div>
+              <button type="button" id="btn-roll-blue" onclick="onPlayerRollAction('blue')" class="action-roll-btn" style="--pc: #2563eb; --pt: #ffffff;">
+                🎲 চাল দিন
+              </button>
+            </div>
+          </div>
+          <div id="dice-blue" onclick="onPlayerRollAction('blue')" class="dice-cube">
+            <span class="dice-pip"></span><span class="dice-pip"></span><span class="dice-pip"></span>
+            <span class="dice-pip"></span><span class="dice-pip pip-on pip-accent"></span><span class="dice-pip"></span>
+            <span class="dice-pip"></span><span class="dice-pip"></span><span class="dice-pip"></span>
+          </div>
+        </div>
+
+        <div id="pod-yellow" class="player-pod glass-card">
+          <div id="dice-yellow" onclick="onPlayerRollAction('yellow')" class="dice-cube">
+            <span class="dice-pip"></span><span class="dice-pip"></span><span class="dice-pip"></span>
+            <span class="dice-pip"></span><span class="dice-pip pip-on pip-accent"></span><span class="dice-pip"></span>
+            <span class="dice-pip"></span><span class="dice-pip"></span><span class="dice-pip"></span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px; min-width: 0; text-align: right;">
+            <div style="min-width: 0;">
+              <div id="name-yellow" style="font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Yellow</div>
+              <div id="progress-yellow" style="font-size: 10px; color: #fbbf24; font-weight: 700;">হোমে: 0/4</div>
+              <button type="button" id="btn-roll-yellow" onclick="onPlayerRollAction('yellow')" class="action-roll-btn" style="--pc: #eab308; --pt: #1e1b4b;">
+                🎲 চাল দিন
+              </button>
+            </div>
+            <div id="avatar-yellow" style="width: 28px; height: 28px; border-radius: 8px; background: rgba(234, 179, 8, 0.2); border: 1px solid #eab308; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;">
+              🐯
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="glass-card" style="padding: 5px 12px; display: flex; align-items: center; justify-content: space-between;">
+        <span style="font-size: 11px; color: var(--text-muted); font-weight: 700;">প্রতিক্রিয়া:</span>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" onclick="sendEmoji('😂')" style="background: rgba(0, 0, 0, 0.25); border: none; border-radius: 8px; width: 28px; height: 28px; font-size: 15px; cursor: pointer;">😂</button>
+          <button type="button" onclick="sendEmoji('🔥')" style="background: rgba(0, 0, 0, 0.25); border: none; border-radius: 8px; width: 28px; height: 28px; font-size: 15px; cursor: pointer;">🔥</button>
+          <button type="button" onclick="sendEmoji('🛡️')" style="background: rgba(0, 0, 0, 0.25); border: none; border-radius: 8px; width: 28px; height: 28px; font-size: 15px; cursor: pointer;">🛡️</button>
+          <button type="button" onclick="sendEmoji('😱')" style="background: rgba(0, 0, 0, 0.25); border: none; border-radius: 8px; width: 28px; height: 28px; font-size: 15px; cursor: pointer;">😱</button>
+          <button type="button" id="btn-phrases" onclick="openModal('modal-phrases')" style="display: none; background: rgba(0, 0, 0, 0.25); border: none; border-radius: 8px; width: 28px; height: 28px; font-size: 15px; cursor: pointer;">💬</button>
+          <button type="button" id="btn-chat" onclick="openChat()" style="display: none; position: relative; background: rgba(0, 0, 0, 0.25); border: none; border-radius: 8px; width: 28px; height: 28px; font-size: 15px; cursor: pointer;">✍️<span id="chat-badge" style="display: none; position: absolute; top: -5px; right: -5px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 999px; background: #ef4444; color: #fff; font-size: 9px; font-weight: 900; line-height: 15px; text-align: center;">0</span></button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- =====================================================================
+         SCREEN 5: VICTORY / RESULT SCREEN
+         ===================================================================== -->
+    <section id="screen-result" class="screen" style="justify-content: space-between; text-align: center;">
+      <div style="margin-top: 10px;">
+        <span style="background: rgba(251, 191, 36, 0.2); border: 1px solid rgba(251, 191, 36, 0.5); color: #fde047; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 999px;">
+          ম্যাচ সমাপ্ত
+        </span>
+        <h1 style="font-size: 36px; font-weight: 900; color: var(--accent); margin-top: 8px;">বিজয়ী!</h1>
+        <p id="result-subtitle" style="font-size: 13px; color: var(--text-secondary);">Red বোর্ড জয় করেছে!</p>
+      </div>
+
+      <div style="margin: auto 0; display: flex; flex-direction: column; gap: 10px;">
+        <div class="glass-card" style="padding: 18px; border: 2px solid var(--accent);">
+          <div style="font-size: 38px; margin-bottom: 6px; color: var(--accent);">🛡️</div>
+          <div style="font-size: 11px; font-weight: 800; color: var(--accent);">১ম স্থান চ্যাম্পিয়ন</div>
+          <div id="result-winner-name" style="font-size: 20px; font-weight: 900; margin-top: 2px;">Red Player</div>
+          <div id="result-reward-line" style="margin-top: 8px; font-size: 12px; font-weight: 800; color: #fde047;">
+            🪙 +১,০০০ কয়েন &nbsp;|&nbsp; 💎 +১০ জেম
+          </div>
+        </div>
+        <div id="result-runners-list" style="display: flex; flex-direction: column; gap: 6px;"></div>
+      </div>
+
+      <footer style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <button type="button" onclick="leaveToLobby()" class="btn-secondary-card" style="padding: 14px; font-size: 14px;">
+          🏠 হোমে ফিরুন
+        </button>
+        <button type="button" onclick="playAgain()" class="btn-primary-gold" style="padding: 14px; font-size: 14px;">
+          🔄 আবার খেলুন
+        </button>
+      </footer>
+    </section>
+
+    <!-- =====================================================================
+         MODALS: THEME STUDIO, HOW TO PLAY, SETTINGS & PAUSE
+         ===================================================================== -->
+    <div id="modal-themes" class="modal-overlay" onclick="backdropClose(event, 'modal-themes')">
+      <div class="modal-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h3 style="font-size: 17px; font-weight: 900; color: var(--accent);">🎨 লাইভ থিম স্টুডিও</h3>
+          <button type="button" onclick="closeModal('modal-themes')" class="btn-secondary-card" style="padding: 4px 10px; font-size: 12px;">✕</button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 9px;">
+          <button type="button" onclick="setTheme('royal', 'Royal Heritage')" class="selectable-option" style="text-align: left; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-size: 13.5px; font-weight: 800; color: #fde047;">Royal Heritage</div>
+              <div style="font-size: 11px; color: var(--text-muted);">রাজকীয় মেহগনি কাঠ ও স্বর্ণ</div>
+            </div>
+            <span>🪵</span>
+          </button>
+          <button type="button" onclick="setTheme('emerald', 'Emerald Velvet')" class="selectable-option" style="text-align: left; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-size: 13.5px; font-weight: 800; color: #34d399;">Emerald Velvet</div>
+              <div style="font-size: 11px; color: var(--text-muted);">গাঢ় পান্না ভেলভেট ও পিতল</div>
+            </div>
+            <span>💎</span>
+          </button>
+          <button type="button" onclick="setTheme('neon', 'Midnight Neon')" class="selectable-option" style="text-align: left; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-size: 13.5px; font-weight: 800; color: #38bdf8;">Midnight Neon</div>
+              <div style="font-size: 11px; color: var(--text-muted);">ডার্ক নিয়ন গ্লো ডিজাইন</div>
+            </div>
+            <span>⚡</span>
+          </button>
+          <button type="button" onclick="setTheme('ivory', 'Daylight Ivory')" class="selectable-option" style="text-align: left; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-size: 13.5px; font-weight: 800; color: #f59e0b;">Daylight Ivory</div>
+              <div style="font-size: 11px; color: var(--text-muted);">উজ্জ্বল আইভরি ও কাঠের ফ্রেম</div>
+            </div>
+            <span>☀️</span>
+          </button>
+          <button type="button" onclick="setTheme('sunset', 'Sunset Blaze')" class="selectable-option" style="text-align: left; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-size: 13.5px; font-weight: 800; color: #fb923c;">Sunset Blaze</div>
+              <div style="font-size: 11px; color: var(--text-muted);">গোধূলির কমলা ও বেগুনি আভা</div>
+            </div>
+            <span>🌅</span>
+          </button>
+          <button type="button" onclick="setTheme('ocean', 'Deep Ocean')" class="selectable-option" style="text-align: left; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-size: 13.5px; font-weight: 800; color: #2dd4bf;">Deep Ocean</div>
+              <div style="font-size: 11px; color: var(--text-muted);">গভীর সমুদ্রের নীল ও টিল</div>
+            </div>
+            <span>🌊</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-howtoplay" class="modal-overlay" onclick="backdropClose(event, 'modal-howtoplay')">
+      <div class="modal-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h3 style="font-size: 17px; font-weight: 900; color: #38bdf8;">📖 খেলার নিয়ম</h3>
+          <button type="button" onclick="closeModal('modal-howtoplay')" class="btn-secondary-card" style="padding: 4px 10px; font-size: 12px;">✕</button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 9px; font-size: 12px; line-height: 1.5;">
+          <div class="glass-card" style="padding: 10px;">
+            <strong>Classic মোড:</strong> সব ৪টি শিল্ড গুটি ভেতরের ঘরে থাকে। ছক্কায় <strong>৬</strong> উঠলে গুটি বাইরে নামে এবং অতিরিক্ত চাল পাওয়া যায়। ৪টি গুটিই সেন্টারে নিলে জয়।
+          </div>
+          <div class="glass-card" style="padding: 10px;">
+            <strong>Quick মোড:</strong> প্রতিটি প্লেয়ারের ১টি গুটি শুরুতেই বাইরে স্টার্টিং ঘরে থাকে। যেকোনো ১টি গুটি সেন্টারে নিলেই জয়।
+          </div>
+          <div class="glass-card" style="padding: 10px;">
+            <strong>নিরাপদ ঘর (★) ও কাটা:</strong> স্টার ঘরে গুটি নিরাপদ। সাধারণ ঘরে প্রতিপক্ষের গুটির ওপর পড়লে সেটি কেটে ঘরে ফেরত যায়।
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-settings" class="modal-overlay" onclick="backdropClose(event, 'modal-settings')">
+      <div class="modal-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h3 id="settings-title" onclick="adminTap()" style="font-size: 17px; font-weight: 900; color: var(--accent);">⚙️ সেটিংস</h3>
+          <button type="button" onclick="closeModal('modal-settings')" class="btn-secondary-card" style="padding: 4px 10px; font-size: 12px;">✕</button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px;">
+          <label class="glass-card" style="padding: 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
+            <span>🔊 ডাইস ও গেম সাউন্ড</span>
+            <input type="checkbox" id="opt-sound-toggle" checked style="width: 18px; height: 18px;" />
+          </label>
+          <label class="glass-card" style="padding: 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
+            <span>📳 ভাইব্রেশন ফিডব্যাক</span>
+            <input type="checkbox" id="opt-vibe-toggle" checked style="width: 18px; height: 18px;" />
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-profile" class="modal-overlay" onclick="backdropClose(event, 'modal-profile')">
+      <div class="modal-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h3 style="font-size: 17px; font-weight: 900; color: var(--accent);">👤 আমার প্রোফাইল</h3>
+          <button type="button" onclick="closeModal('modal-profile')" class="btn-secondary-card" style="padding: 4px 10px; font-size: 12px;">✕</button>
+        </div>
+        <label style="font-size: 12px; color: var(--text-muted); font-weight: 700;">আপনার নাম (সর্বোচ্চ ১২ অক্ষর)</label>
+        <input type="text" id="profile-name-input" maxlength="12" autocomplete="off" spellcheck="false"
+               style="width: 100%; margin: 6px 0 14px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--card-border); background: rgba(0,0,0,0.25); color: inherit; font: inherit; font-size: 14px;" />
+        <div style="font-size: 12px; color: var(--text-muted); font-weight: 700; margin-bottom: 6px;">অবতার বেছে নিন</div>
+        <div id="profile-avatar-grid" style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin-bottom: 16px;"></div>
+        <button type="button" onclick="saveProfile()" class="btn-primary-gold" style="width: 100%; padding: 12px; font-size: 14px;">✔ সেভ করুন</button>
+      </div>
+    </div>
+
+    <div id="modal-history" class="modal-overlay" onclick="backdropClose(event, 'modal-history')">
+      <div class="modal-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <h3 style="font-size: 17px; font-weight: 900; color: var(--accent);">📊 ম্যাচ হিস্ট্রি</h3>
+          <button type="button" onclick="closeModal('modal-history')" class="btn-secondary-card" style="padding: 4px 10px; font-size: 12px;">✕</button>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
+          <button type="button" id="hist-tab-offline" onclick="setHistoryTab('offline')" class="selectable-option active-choice" style="font-size: 12.5px; font-weight: 800;">📴 অফলাইন</button>
+          <button type="button" id="hist-tab-online" onclick="setHistoryTab('online')" class="selectable-option" style="font-size: 12.5px; font-weight: 800;">🌐 অনলাইন</button>
+        </div>
+        <div id="history-summary" class="glass-card" style="padding: 10px 12px; font-size: 12.5px; font-weight: 800; display: flex; justify-content: space-between; margin-bottom: 10px;"></div>
+        <div id="history-list" style="display: flex; flex-direction: column; gap: 7px; max-height: 46dvh; overflow-y: auto;"></div>
+      </div>
+    </div>
+
+    <div id="modal-phrases" class="modal-overlay" onclick="backdropClose(event, 'modal-phrases')">
+      <div class="modal-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h3 style="font-size: 17px; font-weight: 900; color: var(--accent);">💬 দ্রুত বার্তা</h3>
+          <button type="button" onclick="closeModal('modal-phrases')" class="btn-secondary-card" style="padding: 4px 10px; font-size: 12px;">✕</button>
+        </div>
+        <div id="phrases-list" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;"></div>
+      </div>
+    </div>
+
+    <div id="modal-admin" class="modal-overlay" onclick="backdropClose(event, 'modal-admin')">
+      <div class="modal-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h3 style="font-size: 17px; font-weight: 900; color: var(--accent);">🔑 সিক্রেট কোড</h3>
+          <button type="button" onclick="closeModal('modal-admin')" class="btn-secondary-card" style="padding: 4px 10px; font-size: 12px;">✕</button>
+        </div>
+        <input type="password" id="admin-code-input" autocomplete="off" placeholder="কোড লিখুন"
+               style="width: 100%; margin-bottom: 12px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--card-border); background: rgba(0,0,0,0.25); color: inherit; font: inherit; font-size: 14px; letter-spacing: 2px;" />
+        <button type="button" onclick="submitAdminCode()" class="btn-primary-gold" style="width: 100%; padding: 12px; font-size: 14px;">যাচাই করুন</button>
+      </div>
+    </div>
+
+    <div id="modal-waiting" class="modal-overlay">
+      <div class="modal-box" style="text-align: center;">
+        <div style="font-size: 32px; margin-bottom: 6px;">⏳</div>
+        <h3 id="waiting-title" style="font-size: 18px; font-weight: 900;">প্রতিপক্ষের জন্য অপেক্ষা</h3>
+        <div id="waiting-code" style="margin: 10px 0 2px; font-size: 22px; font-weight: 900; letter-spacing: 3px; color: var(--accent);">ROYAL0000</div>
+        <p id="waiting-count" style="font-size: 12px; color: var(--text-muted); margin: 4px 0 14px;">১/২ প্লেয়ার যুক্ত হয়েছে</p>
+        <div style="display: flex; flex-direction: column; gap: 9px;">
+          <button type="button" id="btn-waiting-copy" onclick="copyRoomCode()" class="btn-primary-gold" style="padding: 12px; font-size: 13.5px;">📋 কোড কপি করুন</button>
+          <button type="button" onclick="cancelWaiting()" style="padding: 12px; font-size: 13.5px; border-radius: 14px; border: 1px solid #f43f5e; background: rgba(244, 63, 94, 0.2); color: #fda4af; font-weight: 800; cursor: pointer;">বাতিল করুন</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-chat" class="modal-overlay" style="z-index: 70;" onclick="backdropClose(event, 'modal-chat')">
+      <div class="modal-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <h3 style="font-size: 17px; font-weight: 900; color: var(--accent);">✍️ চ্যাট</h3>
+          <button type="button" onclick="closeModal('modal-chat')" class="btn-secondary-card" style="padding: 4px 10px; font-size: 12px;">✕</button>
+        </div>
+        <div id="chat-list" style="display: flex; flex-direction: column; gap: 6px; height: 38dvh; overflow-y: auto; padding: 4px 2px; margin-bottom: 10px;"></div>
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="chat-input" maxlength="200" autocomplete="off" placeholder="মেসেজ লিখুন..."
+                 onkeydown="if (event.key === 'Enter') sendChat()"
+                 style="flex: 1; min-width: 0; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--card-border); background: rgba(0,0,0,0.25); color: inherit; font: inherit; font-size: 14px; user-select: text;" />
+          <button type="button" onclick="sendChat()" class="btn-primary-gold" style="padding: 0 16px; font-size: 14px;">পাঠান</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-style" class="modal-overlay" style="z-index: 72;" onclick="backdropClose(event, 'modal-style')">
+      <div class="modal-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h3 style="font-size: 17px; font-weight: 900; color: var(--accent);">🛡️ গুটি ও বাটন ডিজাইন</h3>
+          <button type="button" onclick="closeModal('modal-style')" class="btn-secondary-card" style="padding: 4px 10px; font-size: 12px;">✕</button>
+        </div>
+        <div id="style-preview" class="glass-card" style="padding: 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 14px;"></div>
+        <div id="style-body" style="display: flex; flex-direction: column; gap: 14px;"></div>
+      </div>
+    </div>
+
+    <div id="modal-pause" class="modal-overlay" onclick="backdropClose(event, 'modal-pause')">
+      <div class="modal-box" style="text-align: center;">
+        <div style="font-size: 32px; margin-bottom: 6px;">⏸️</div>
+        <h3 style="font-size: 18px; font-weight: 900;">খেলা বিরতি</h3>
+        <p style="font-size: 12px; color: var(--text-muted); margin: 4px 0 14px;">আপনার বোর্ডের অবস্থা সংরক্ষিত আছে।</p>
+        <div style="display: flex; flex-direction: column; gap: 9px;">
+          <button type="button" onclick="closeModal('modal-pause')" class="btn-primary-gold" style="padding: 12px; font-size: 13.5px;">খেলা চালিয়ে যান</button>
+          <button type="button" id="btn-pause-restart" onclick="closeModal('modal-pause'); startMatch();" class="btn-secondary-card" style="padding: 12px; font-size: 13.5px;">নতুন করে শুরু করুন</button>
+          <button type="button" onclick="openStyleStudio()" class="btn-secondary-card" style="padding: 12px; font-size: 13.5px;">🛡️ গুটি ও বাটন ডিজাইন</button>
+          <button type="button" onclick="closeModal('modal-pause'); leaveToLobby();" style="padding: 12px; font-size: 13.5px; border-radius: 14px; border: 1px solid #f43f5e; background: rgba(244, 63, 94, 0.2); color: #fda4af; font-weight: 800; cursor: pointer;">লবিতে ফিরে যান</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. WEB AUDIO SYNTHESIZER & HAPTIC HELPER
+       ========================================================================= */
+    const AudioEngine = {
+      ctx: null,
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+      },
+      enabled() {
+        const el = document.getElementById("opt-sound-toggle");
+        return el ? el.checked : true;
+      },
+      tone(freq, wave, duration, volume, delaySec) {
+        if (!this.enabled()) return;
+        try {
+          this.ensureContext();
+          if (!this.ctx) return;
+          if (this.ctx.state === "suspended") this.ctx.resume();
+          const t = this.ctx.currentTime + (delaySec || 0);
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(volume, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + duration);
+        } catch (err) {
+          // Ignore audio errors on restricted devices
+        }
+      },
+      rollDice() {
+        for (let i = 0; i < 5; i++) {
+          this.tone(240 + i * 48, "triangle", 0.06, 0.12, i * 0.06);
+        }
+      },
+      stepHop() {
+        this.tone(540, "sine", 0.08, 0.13, 0);
+      },
+      captureToken() {
+        this.tone(290, "sawtooth", 0.12, 0.15, 0);
+        this.tone(660, "triangle", 0.22, 0.17, 0.1);
+      },
+      victoryFanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          this.tone(freq, "triangle", 0.3, 0.17, idx * 0.11);
+        });
+      }
+    };
+
+    function triggerVibe(durationMs) {
+      const el = document.getElementById("opt-vibe-toggle");
+      if (el && el.checked && navigator.vibrate) {
+        navigator.vibrate(durationMs || 25);
+      }
+    }
+
+    /* =========================================================================
+       2. GLOBAL STATE, NAVIGATION & UI CONTROLS
+       ========================================================================= */
+    const state = {
+      themeKey: "royal",
+      coins: 15000,
+      gems: 120,
+      dailyClaimed: false,
+      mode: "Pass & Play",
+      ruleMode: "Classic",
+      playerCount: 2,
+      userColor: "red",
+      roomCode: "ROYAL842"
+    };
+
+    let splashInterval = null;
+    let toastTimeout = null;
+
+    function runSplashSequence() {
+      let pct = 0;
+      const fill = document.getElementById("splash-fill");
+      const labelPct = document.getElementById("splash-pct");
+      const labelStatus = document.getElementById("splash-label");
+
+      splashInterval = setInterval(() => {
+        pct += 20;
+        if (pct >= 100) {
+          pct = 100;
+          fill.style.width = "100%";
+          labelPct.textContent = "100%";
+          labelStatus.textContent = "প্রস্তুত!";
+          clearInterval(splashInterval);
+          setTimeout(() => {
+            if (document.getElementById("screen-splash").classList.contains("active")) {
+              navigateTo("screen-home");
+            }
+          }, 280);
+        } else {
+          fill.style.width = pct + "%";
+          labelPct.textContent = pct + "%";
+        }
+      }, 160);
+    }
+
+    function skipSplash() {
+      if (splashInterval) {
+        clearInterval(splashInterval);
+      }
+      navigateTo("screen-home");
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      const gameActive = document.getElementById("screen-game").classList.contains("active");
+      if (document.hidden && gameActive && !match.paused && !online.active) openModal("modal-pause");
+    });
+
+    function navigateTo(targetId) {
+      if (targetId !== "screen-game") {
+        match.gen++;
+        match.timers = 0;
+        match.paused = false;
+        match.pending.length = 0;
+      }
+      document.querySelectorAll(".screen").forEach((sec) => {
+        sec.classList.remove("active");
+      });
+      const nextScreen = document.getElementById(targetId);
+      if (nextScreen) {
+        nextScreen.classList.add("active");
+      }
+    }
+
+    function openModal(modalId) {
+      const el = document.getElementById(modalId);
+      if (el) el.classList.add("open");
+      if (modalId === "modal-pause") match.paused = true;
+    }
+
+    function closeModal(modalId) {
+      const el = document.getElementById(modalId);
+      if (el) el.classList.remove("open");
+      if (modalId === "modal-pause" && match.paused) {
+        match.paused = false;
+        setTimeout(flushPending, 0);
+      }
+    }
+
+    function backdropClose(event, modalId) {
+      if (event.target && event.target.id === modalId) {
+        closeModal(modalId);
+      }
+    }
+
+    function showToast(message) {
+      const banner = document.getElementById("toast-msg");
+      if (!banner) return;
+      banner.textContent = message;
+      banner.style.opacity = "1";
+      banner.style.transform = "translate(-50%, 4px)";
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.style.opacity = "0";
+        banner.style.transform = "translate(-50%, 0px)";
+      }, 2200);
+    }
+
+    function applyTheme(key) {
+      state.themeKey = key;
+      document.body.setAttribute("data-theme", key);
+      document.getElementById("lobby-theme-name").textContent = THEME_NAMES[key] || key;
+    }
+
+    function setTheme(key, displayName) {
+      applyTheme(key);
+      persist();
+      AudioEngine.stepHop();
+      showToast("থিম বদলানো হয়েছে: " + displayName);
+      closeModal("modal-themes");
+    }
+
+    function claimDailyReward() {
+      if (state.dailyClaimed) {
+        showToast("আজকের ডেইলি রিওয়ার্ড নেওয়া হয়েছে!");
+        return;
+      }
+      state.dailyClaimed = true;
+      state.dailyDay = todayKey();
+      state.coins += 500;
+      state.gems += 5;
+      document.getElementById("lobby-coins").textContent = state.coins.toLocaleString();
+      document.getElementById("lobby-gems").textContent = state.gems.toLocaleString();
+      document.getElementById("daily-reward-btn").textContent = "✓ রিওয়ার্ড সংগৃহীত";
+      AudioEngine.victoryFanfare();
+      showToast("🎁 +৫০০ কয়েন ও +৫ জেম যুক্ত হয়েছে!");
+      persist();
+    }
+
+    function isOnlineModeName(modeName) {
+      return modeName === "Online Match" || modeName === "Play with Friends";
+    }
+
+    function openSetupForMode(modeName) {
+      state.mode = modeName;
+      state.roomCode = "ROYAL" + Math.floor(1000 + Math.random() * 9000);
+      document.getElementById("setup-mode-heading").textContent = modeName;
+      document.getElementById("room-code-display").textContent = state.roomCode;
+      toggleRoomCode(isOnlineModeName(modeName));
+      const startBtn = document.getElementById("btn-start-match");
+      if (startBtn) {
+        startBtn.textContent = modeName === "Online Match" ? "🔍 প্রতিপক্ষ খুঁজুন"
+          : modeName === "Play with Friends" ? "🤝 রুম খুলুন" : "🎲 খেলা শুরু করুন";
+      }
+      navigateTo("screen-setup");
+    }
+
+    function onStartPressed() {
+      if (state.mode === "Online Match") findOnlineMatch();
+      else if (state.mode === "Play with Friends") openOnlineRoom(false);
+      else startMatch();
+    }
+
+    /* =========================================================================
+       ONLINE MULTIPLAYER  (Firebase Realtime Database, loaded only when needed)
+       Every device runs the same deterministic engine. Players publish only
+       their own actions ("roll" with a value, "move" with a token index) to
+       rooms/<code>/events; every device applies the events in the same order.
+       ========================================================================= */
+    const FIREBASE_VERSION = "13.2.0";
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBkFtZ2207yOtY-lS3nnJ1LYZ1u4HJCVLs",
+      authDomain: "board-game-online-93be1.firebaseapp.com",
+      databaseURL: "https://board-game-online-93be1-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "board-game-online-93be1",
+      storageBucket: "board-game-online-93be1.firebasestorage.app",
+      messagingSenderId: "1094190794281",
+      appId: "1:1094190794281:web:1a0a5cb3886f0457703e38"
+    };
+    const ROOM_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+    const LOBBY_MAX_AGE_MS = 10 * 60 * 1000;
+    const OFFLINE_GRACE_MS = 15000;
+
+    function makeUid() {
+      const a = new Uint32Array(2);
+      crypto.getRandomValues(a);
+      return a[0].toString(36) + a[1].toString(36);
+    }
+
+    const online = {
+      active: false, started: false, finished: false, starting: false,
+      uid: makeUid(), code: null, myColor: null, isHost: false, isPublic: false,
+      colors: [], playerCount: 2, ruleMode: "Classic",
+      sent: false, sentTimer: null,
+      queue: [], headKey: null, headSince: 0,
+      unsubs: [], drainTimer: null, offlineTimers: {}, players: {}
+    };
+
+    let firebaseDbPromise = null;
+    let fbApi = null;
+
+    function withTimeout(promise, ms) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))
+      ]);
+    }
+
+    function loadFirebaseDb() {
+      if (!firebaseDbPromise) {
+        const base = "https://www.gstatic.com/firebasejs/" + FIREBASE_VERSION + "/";
+        firebaseDbPromise = Promise.all([
+          import(base + "firebase-app.js"),
+          import(base + "firebase-database.js")
+        ]).then(([appMod, dbMod]) => {
+          const app = appMod.initializeApp(FIREBASE_CONFIG);
+          fbApi = {
+            db: dbMod.getDatabase(app),
+            ref: dbMod.ref, get: dbMod.get, set: dbMod.set, push: dbMod.push,
+            remove: dbMod.remove, onValue: dbMod.onValue, onChildAdded: dbMod.onChildAdded,
+            onDisconnect: dbMod.onDisconnect, runTransaction: dbMod.runTransaction
+          };
+          return fbApi;
+        }).catch((err) => {
+          firebaseDbPromise = null; // allow retry
+          throw err;
+        });
+      }
+      return firebaseDbPromise;
+    }
+
+    function toggleRoomCode(show) {
+      const box = document.getElementById("join-room-box");
+      if (box) box.style.display = show ? "flex" : "none";
+      const card = document.getElementById("room-code-card");
+      if (card) card.style.display = show ? "flex" : "none";
+    }
+
+    function setOnlineBusy(busy) {
+      ["btn-start-match", "btn-join-room"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = busy;
+      });
+    }
+
+    function roomRef(path) { return fbApi.ref(fbApi.db, "rooms/" + online.code + (path ? "/" + path : "")); }
+
+    function resetOnline() {
+      try { stopVoice(false); } catch (e) {}
+      clearInterval(online.drainTimer);
+      clearTimeout(online.sentTimer);
+      Object.values(online.offlineTimers).forEach(clearTimeout);
+      online.unsubs.forEach((u) => { try { u(); } catch (e) {} });
+      Object.assign(online, {
+        active: false, started: false, finished: false, starting: false,
+        code: null, myColor: null, isHost: false, isPublic: false,
+        colors: [], sent: false, sentTimer: null, queue: [], headKey: null, headSince: 0,
+        unsubs: [], drainTimer: null, offlineTimers: {}, players: {}
+      });
+    }
+
+    /* ---------- host: open a room ---------- */
+    async function openOnlineRoom(isPublic) {
+      if (online.active) return;
+      setOnlineBusy(true);
+      try {
+        await withTimeout(loadFirebaseDb(), 12000);
+        const colors = computeActiveColors(state.userColor, state.playerCount);
+        let code = null;
+        for (let i = 0; i < 6 && !code; i++) {
+          const candidate = "ROYAL" + Math.floor(1000 + Math.random() * 9000);
+          const snap = await withTimeout(fbApi.get(fbApi.ref(fbApi.db, "rooms/" + candidate)), 10000);
+          if (!snap.exists()) code = candidate;
+        }
+        if (!code) throw new Error("no free room code");
+
+        const now = Date.now();
+        await withTimeout(fbApi.set(fbApi.ref(fbApi.db, "rooms/" + code), {
+          createdAt: now, host: online.uid, status: "waiting",
+          playerCount: state.playerCount, ruleMode: state.ruleMode, colors, isPublic,
+          players: { [online.uid]: { color: state.userColor, online: true, joinedAt: now, name: cleanName(state.playerName), avatar: state.avatar } }
+        }), 10000);
+
+        if (isPublic) {
+          const lobbyRef = fbApi.ref(fbApi.db, "lobby/" + code);
+          await fbApi.set(lobbyRef, { createdAt: now, playerCount: state.playerCount, ruleMode: state.ruleMode });
+          fbApi.onDisconnect(lobbyRef).remove();
+        }
+        state.roomCode = code;
+        document.getElementById("room-code-display").textContent = code;
+        beginOnlineSession({ code, myColor: state.userColor, isHost: true, isPublic, colors,
+                             playerCount: state.playerCount, ruleMode: state.ruleMode });
+      } catch (err) {
+        console.error(err);
+        showToast("সার্ভারে সংযোগ হয়নি — ইন্টারনেট ও ডাটাবেস রুলস দেখুন");
+        await leaveOnlineRoom(false);
+      } finally {
+        setOnlineBusy(false);
+      }
+    }
+
+    /* ---------- guest: join by code ---------- */
+    async function joinOnlineRoom(code, silent) {
+      if (online.active) { if (!silent) showToast("আপনি ইতিমধ্যে একটি রুমে আছেন"); return false; }
+      const say = (m) => { if (!silent) showToast(m); };
+      try {
+        await withTimeout(loadFirebaseDb(), 12000);
+        const snap = await withTimeout(fbApi.get(fbApi.ref(fbApi.db, "rooms/" + code)), 10000);
+        if (!snap.exists()) { say("এই নামের কোনো রুম নেই"); return false; }
+        const room = snap.val();
+        if (room.host === online.uid) { say("এটা আপনার নিজের রুম"); return false; }
+        if (room.status !== "waiting" || Date.now() - room.createdAt > ROOM_MAX_AGE_MS) {
+          say("রুমটি আর খোলা নেই"); return false;
+        }
+        let myColor = null;
+        const result = await withTimeout(fbApi.runTransaction(
+          fbApi.ref(fbApi.db, "rooms/" + code + "/players"),
+          (cur) => {
+            cur = cur || {};
+            if (cur[online.uid]) { myColor = cur[online.uid].color; return cur; }
+            const taken = Object.values(cur).map((p) => p.color);
+            const free = room.colors.find((c) => !taken.includes(c));
+            if (!free || Object.keys(cur).length >= room.playerCount) return; // abort: full
+            myColor = free;
+            cur[online.uid] = { color: free, online: true, joinedAt: Date.now(), name: cleanName(state.playerName), avatar: state.avatar };
+            return cur;
+          }
+        ), 10000);
+        if (!result.committed || !myColor) { say("রুমটি পূর্ণ হয়ে গেছে"); return false; }
+
+        state.roomCode = code;
+        document.getElementById("room-code-display").textContent = code;
+        beginOnlineSession({ code, myColor, isHost: false, isPublic: !!room.isPublic, colors: room.colors,
+                             playerCount: room.playerCount, ruleMode: room.ruleMode });
+        return true;
+      } catch (err) {
+        console.error(err);
+        say("সার্ভারে সংযোগ হয়নি — ইন্টারনেট ও ডাটাবেস রুলস দেখুন");
+        return false;
+      }
+    }
+
+    async function joinGame() {
+      const input = document.getElementById("join-room-input");
+      const code = input.value.trim().toUpperCase();
+      // letters/digits only: also keeps the value safe to use inside a database path
+      if (!/^[A-Z0-9]{4,12}$/.test(code)) {
+        showToast("সঠিক রুম কোড লিখুন (শুধু ইংরেজি অক্ষর ও সংখ্যা)");
+        return;
+      }
+      setOnlineBusy(true);
+      try { await joinOnlineRoom(code, false); } finally { setOnlineBusy(false); }
+    }
+
+    /* ---------- random match: join a waiting public room, else open one ---------- */
+    async function findOnlineMatch() {
+      if (online.active) return;
+      setOnlineBusy(true);
+      try {
+        await withTimeout(loadFirebaseDb(), 12000);
+        const snap = await withTimeout(fbApi.get(fbApi.ref(fbApi.db, "lobby")), 10000);
+        const entries = snap.exists() ? Object.entries(snap.val()) : [];
+        const candidates = entries
+          .filter(([, v]) => v && v.playerCount === state.playerCount && v.ruleMode === state.ruleMode
+                             && Date.now() - v.createdAt < LOBBY_MAX_AGE_MS)
+          .sort((x, y) => x[1].createdAt - y[1].createdAt);
+        for (const [code] of candidates) {
+          if (await joinOnlineRoom(code, true)) return;
+        }
+        showToast("কেউ অপেক্ষায় নেই — নতুন রুম খোলা হচ্ছে");
+        setOnlineBusy(false);
+        await openOnlineRoom(true);
+      } catch (err) {
+        console.error(err);
+        showToast("সার্ভারে সংযোগ হয়নি — ইন্টারনেট ও ডাটাবেস রুলস দেখুন");
+      } finally {
+        setOnlineBusy(false);
+      }
+    }
+
+    /* ---------- session: listeners, presence, waiting room ---------- */
+    function beginOnlineSession(cfg) {
+      Object.assign(online, {
+        active: true, started: false, finished: false, starting: false,
+        code: cfg.code, myColor: cfg.myColor, isHost: cfg.isHost, isPublic: cfg.isPublic,
+        colors: cfg.colors, playerCount: cfg.playerCount, ruleMode: cfg.ruleMode,
+        sent: false, queue: [], players: {}
+      });
+
+      // presence: mark me online now, offline automatically if I disconnect
+      online.unsubs.push(fbApi.onValue(fbApi.ref(fbApi.db, ".info/connected"), (snap) => {
+        if (snap.val() === true) {
+          const pr = roomRef("players/" + online.uid + "/online");
+          fbApi.onDisconnect(pr).set(false);
+          fbApi.set(pr, true).catch(() => {});
+        } else if (snap.val() === false && online.started && !online.finished) {
+          showToast("সংযোগ বিচ্ছিন্ন — আবার যুক্ত হওয়ার চেষ্টা চলছে...");
+        }
+      }));
+
+      if (cfg.isHost) fbApi.onDisconnect(roomRef("status")).set("closed");
+
+      online.unsubs.push(fbApi.onValue(roomRef("status"), (snap) => {
+        const st = snap.val();
+        if (st === "playing" && !online.started) startOnlineMatch();
+        else if ((st === "closed" || st === null) && !online.started && online.active) {
+          showToast("রুমটি বন্ধ হয়ে গেছে");
+          leaveOnlineRoom(false);
+        }
+      }));
+
+      online.unsubs.push(fbApi.onValue(roomRef("players"), (snap) => {
+        online.players = snap.val() || {};
+        renderWaitingRoom();
+        if (online.started) { refreshOnlinePods(); watchPresence(); }
+        else if (online.isHost && !online.starting
+                 && Object.keys(online.players).length >= online.playerCount) {
+          online.starting = true;
+          hostStartGame();
+        }
+      }));
+
+      document.getElementById("waiting-code").textContent = cfg.code;
+      document.getElementById("waiting-title").textContent = cfg.isHost
+        ? "প্রতিপক্ষের জন্য অপেক্ষা" : "হোস্টের শুরু করার অপেক্ষা";
+      renderWaitingRoom();
+      openModal("modal-waiting");
+    }
+
+    function renderWaitingRoom() {
+      const joined = Object.keys(online.players).length;
+      document.getElementById("waiting-count").textContent =
+        joined + "/" + online.playerCount + " প্লেয়ার যুক্ত হয়েছে";
+    }
+
+    async function hostStartGame() {
+      try {
+        await fbApi.set(roomRef("status"), "playing");
+        fbApi.onDisconnect(roomRef("status")).cancel();
+        if (online.isPublic) await fbApi.remove(fbApi.ref(fbApi.db, "lobby/" + online.code));
+      } catch (err) {
+        console.error(err);
+        online.starting = false;
+        showToast("গেম শুরু করা যায়নি — আবার চেষ্টা করুন");
+      }
+    }
+
+    function startOnlineMatch() {
+      online.started = true;
+      closeModal("modal-waiting");
+      state.userColor = online.myColor;
+      state.playerCount = online.colors.length;
+      state.ruleMode = online.ruleMode;
+      startMatch();
+      online.unsubs.push(fbApi.onChildAdded(roomRef("events"), (snap) => {
+        const v = snap.val();
+        if (v) online.queue.push(Object.assign({ key: snap.key }, v));
+      }));
+      online.unsubs.push(fbApi.onChildAdded(roomRef("reacts"), (snap) => handleReaction(snap.val())));
+      online.drainTimer = setInterval(drainOnlineQueue, 60);
+    }
+
+    /* ---------- event pipeline ---------- */
+    function sendOnlineEvent(ev) {
+      online.sent = true;
+      clearTimeout(online.sentTimer);
+      online.sentTimer = setTimeout(() => {
+        if (online.sent) { online.sent = false; showToast("সংযোগ ধীর — আবার চেষ্টা করুন"); }
+      }, 8000);
+      fbApi.push(roomRef("events"), Object.assign({}, ev, { by: online.uid })).catch((err) => {
+        console.error(err);
+        online.sent = false;
+        showToast("চাল পাঠানো যায়নি — সংযোগ দেখুন");
+      });
+    }
+
+    function drainOnlineQueue() {
+      if (!online.active || online.finished) return;
+      while (online.queue.length) {
+        const ev = online.queue[0];
+        if (applyOnlineEvent(ev)) {
+          online.queue.shift();
+          online.headKey = null;
+          if (ev.by === online.uid) online.sent = false;
+          continue;
+        }
+        // head not applicable yet: drop it if it stays stuck (corrupt/stale event)
+        if (online.headKey !== ev.key) { online.headKey = ev.key; online.headSince = Date.now(); }
+        else if (Date.now() - online.headSince > 15000) {
+          online.queue.shift();
+          online.headKey = null;
+          if (ev.by === online.uid) online.sent = false;
+        }
+        break;
+      }
+    }
+
+    // returns true when the event was consumed (applied or ignored), false to retry later
+    function applyOnlineEvent(ev) {
+      if (ev.t === "leave") {
+        if (match.timers !== 0 || match.rolling || match.animating) return false;
+        applyOnlineLeave(ev.c);
+        return true;
+      }
+      if (!match.activeColors.includes(ev.c)) return true;
+      const isCurrent = match.activeColors[match.turnIdx] === ev.c;
+
+      if (ev.t === "roll") {
+        if (!Number.isInteger(ev.v) || ev.v < 1 || ev.v > 6) return true;
+        if (!isCurrent || match.timers !== 0 || match.rolling || match.rolled || match.animating || match.paused) return false;
+        rollDiceFor(ev.c, ev.v);
+        return true;
+      }
+      if (ev.t === "move") {
+        if (!isCurrent || !match.rolled || match.animating || match.paused) return false;
+        if (!movableTokenIndices(ev.c, match.diceNum).includes(ev.i)) return true;
+        stepMoveToken(ev.c, ev.i);
+        return true;
+      }
+      return true;
+    }
+
+    function applyOnlineLeave(color) {
+      const idx = match.activeColors.indexOf(color);
+      if (idx === -1) return;
+      const remaining = match.activeColors.filter((c) => c !== color);
+      showToast(capFirst(color) + " খেলা ছেড়ে গেছে");
+      if (remaining.length <= 1) {
+        if (remaining.length === 1) later(() => showResultScreen(remaining[0]), 400);
+        return;
+      }
+      const wasCurrent = idx === match.turnIdx;
+      match.activeColors.splice(idx, 1);
+      match.tokens[color] = [-1, -1, -1, -1];
+      const pod = document.getElementById("pod-" + color);
+      if (pod) pod.style.opacity = "0.3";
+      if (idx < match.turnIdx) match.turnIdx--;
+      if (wasCurrent) {
+        match.turnIdx = match.turnIdx % match.activeColors.length;
+        match.rolled = false;
+        match.sixCount = 0;
+      }
+      drawAllShieldTokens();
+      refreshTurnUI();
+    }
+
+    function watchPresence() {
+      if (online.finished) return;
+      Object.entries(online.players).forEach(([uid, p]) => {
+        if (uid === online.uid || !match.activeColors.includes(p.color)) return;
+        if (p.online === false) {
+          if (!online.offlineTimers[uid]) {
+            showToast(capFirst(p.color) + " ডিসকানেক্ট হয়েছে — অপেক্ষা চলছে");
+            online.offlineTimers[uid] = setTimeout(() => {
+              delete online.offlineTimers[uid];
+              if (online.active && !online.finished && online.players[uid] && online.players[uid].online === false) {
+                fbApi.push(roomRef("events"), { t: "leave", c: p.color, by: online.uid }).catch(() => {});
+              }
+            }, OFFLINE_GRACE_MS);
+          }
+        } else if (online.offlineTimers[uid]) {
+          clearTimeout(online.offlineTimers[uid]);
+          delete online.offlineTimers[uid];
+        }
+      });
+    }
+
+    function finishOnlineSession() {
+      if (online.finished) return;
+      online.finished = true;
+      clearInterval(online.drainTimer);
+      if (online.isHost && fbApi) {
+        fbApi.set(roomRef("status"), "finished").catch(() => {});
+        const code = online.code;
+        setTimeout(() => {
+          try { fbApi.remove(fbApi.ref(fbApi.db, "rooms/" + code)); } catch (e) {}
+        }, 30000);
+      }
+    }
+
+    /* ---------- leaving ---------- */
+    async function leaveOnlineRoom(notify) {
+      if (!online.active && !online.code) { resetOnline(); closeModal("modal-waiting"); return; }
+      try {
+        if (fbApi && online.code) {
+          if (online.started && !online.finished && notify) {
+            await withTimeout(fbApi.push(roomRef("events"), { t: "leave", c: online.myColor, by: online.uid }), 3000);
+          } else if (!online.started && online.isHost) {
+            await withTimeout(fbApi.remove(roomRef("")), 3000);
+            await withTimeout(fbApi.remove(fbApi.ref(fbApi.db, "lobby/" + online.code)), 3000);
+          } else if (!online.started) {
+            await withTimeout(fbApi.remove(roomRef("players/" + online.uid)), 3000);
+          }
+        }
+      } catch (err) { console.error(err); }
+      resetOnline();
+      closeModal("modal-waiting");
+    }
+
+    async function cancelWaiting() {
+      await leaveOnlineRoom(false);
+    }
+
+    async function leaveToLobby() {
+      if (online.active) await leaveOnlineRoom(true);
+      navigateTo("screen-home");
+    }
+
+    async function playAgain() {
+      if (online.active || isOnlineModeName(state.mode)) {
+        if (online.active) await leaveOnlineRoom(false);
+        openSetupForMode(state.mode);
+      } else {
+        startMatch();
+      }
+    }
+
+    function selectRuleMode(rule) {
+      state.ruleMode = rule;
+      document.getElementById("opt-rule-classic").classList.toggle("active-choice", rule === "Classic");
+      document.getElementById("opt-rule-quick").classList.toggle("active-choice", rule === "Quick");
+      AudioEngine.stepHop();
+    }
+
+    function selectPlayerCount(count) {
+      state.playerCount = count;
+      [2, 3, 4].forEach((n) => {
+        document.getElementById("opt-count-" + n).classList.toggle("active-choice", n === count);
+      });
+      AudioEngine.stepHop();
+    }
+
+    function selectPlayerColor(color) {
+      state.userColor = color;
+      ["red", "green", "yellow", "blue"].forEach((c) => {
+        document.getElementById("opt-color-" + c).classList.toggle("active-choice", c === color);
+      });
+      AudioEngine.stepHop();
+    }
+
+    function copyRoomCode() {
+      const code = state.roomCode;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).catch(() => {});
+      }
+      showToast("রুম কোড কপি হয়েছে: " + code);
+    }
+
+    /* =========================================================================
+       3. EXPLICIT 15x15 LUDO BOARD GEOMETRY & MATCH ENGINE
+       ========================================================================= */
+    const OUTER_TRACK = [
+      [6, 1], [6, 2], [6, 3], [6, 4], [6, 5],
+      [5, 6], [4, 6], [3, 6], [2, 6], [1, 6], [0, 6],
+      [0, 7],
+      [0, 8], [1, 8], [2, 8], [3, 8], [4, 8], [5, 8],
+      [6, 9], [6, 10], [6, 11], [6, 12], [6, 13], [6, 14],
+      [7, 14],
+      [8, 14], [8, 13], [8, 12], [8, 11], [8, 10], [8, 9],
+      [9, 8], [10, 8], [11, 8], [12, 8], [13, 8], [14, 8],
+      [14, 7],
+      [14, 6], [13, 6], [12, 6], [11, 6], [10, 6], [9, 6],
+      [8, 5], [8, 4], [8, 3], [8, 2], [8, 1], [8, 0],
+      [7, 0], [6, 0]
+    ];
+
+    const TRACK_INDEX_BY_CELL = {};
+    OUTER_TRACK.forEach(([tr, tc], i) => { TRACK_INDEX_BY_CELL[tr + "-" + tc] = i; });
+
+    const HOME_LANES = {
+      red:    [[7, 1], [7, 2], [7, 3], [7, 4], [7, 5], [7, 6]],
+      green:  [[1, 7], [2, 7], [3, 7], [4, 7], [5, 7], [6, 7]],
+      yellow: [[7, 13], [7, 12], [7, 11], [7, 10], [7, 9], [7, 8]],
+      blue:   [[13, 7], [12, 7], [11, 7], [10, 7], [9, 7], [8, 7]]
+    };
+
+    const START_INDEX = { red: 0, green: 13, yellow: 26, blue: 39 };
+    const SAFE_SPOTS = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
+
+    const match = {
+      activeColors: ["red", "yellow"],
+      turnIdx: 0,
+      diceNum: 6,
+      rolled: false,
+      rolling: false,
+      animating: false,
+      sixCount: 0,
+      gen: 0,
+      timers: 0,
+      paused: false,
+      pending: [],
+      tokens: {
+        red: [-1, -1, -1, -1],
+        green: [-1, -1, -1, -1],
+        yellow: [-1, -1, -1, -1],
+        blue: [-1, -1, -1, -1]
+      }
+    };
+
+    function later(fn, ms) {
+      const g = match.gen;
+      match.timers++;
+      setTimeout(() => {
+        if (g !== match.gen) return; // gen bump already reset the counter
+        if (match.paused) { match.pending.push([g, () => { match.timers--; fn(); }]); return; }
+        match.timers--;
+        fn();
+      }, ms);
+    }
+
+    function computeActiveColors(userColor, count) {
+      const allColors = ["red", "green", "yellow", "blue"];
+      const opposite = { red: "yellow", yellow: "red", green: "blue", blue: "green" };
+      if (count === 2) return [userColor, opposite[userColor]];
+      const i = allColors.indexOf(userColor);
+      return allColors.slice(i).concat(allColors.slice(0, i)).slice(0, count);
+    }
+
+    // Who controls a colour on THIS device?
+    function isBotColor(color) { return state.mode === "Vs Computer" && color !== state.userColor; }
+    function isLocalPlayer(color) {
+      if (online.active) return color === online.myColor;
+      if (state.mode === "Vs Computer") return color === state.userColor;
+      return true;
+    }
+    function isMine(color) {
+      return (state.mode === "Vs Computer" && color === state.userColor) || (online.active && color === online.myColor);
+    }
+    function playerLabel(col) {
+      if (state.mode === "Vs Computer") return col === state.userColor ? capFirst(col) + " Player" : "বট " + capFirst(col);
+      if (online.active) {
+        if (col === online.myColor) return "আপনি (" + capFirst(col) + ")";
+        const info = onlineInfoFor(col);
+        return info.name ? info.name + " (" + capFirst(col) + ")" : capFirst(col) + " Player";
+      }
+      return capFirst(col) + " Player";
+    }
+
+    function flushPending() {
+      const q = match.pending.splice(0);
+      q.forEach(([g, fn]) => { if (g === match.gen && !match.paused) fn(); });
+    }
+
+    function createShieldTokenElement(color, crestSymbol, opts) {
+      const wrap = document.createElement("div");
+      wrap.className = "shield-token token-" + color;
+      wrap.dataset.shape = (opts && opts.shape) || state.tokenShape;
+      wrap.dataset.rim = (opts && opts.rim) || state.tokenRim;
+
+      const rim = document.createElement("div");
+      rim.className = "shield-rim";
+
+      const gem = document.createElement("div");
+      gem.className = "shield-gem";
+
+      const crest = document.createElement("span");
+      crest.className = "shield-crest";
+      crest.textContent = crestSymbol == null ? "★" : crestSymbol;
+
+      gem.appendChild(crest);
+      rim.appendChild(gem);
+      wrap.appendChild(rim);
+      return wrap;
+    }
+
+    function renderBoardSkeleton() {
+      const grid = document.getElementById("ludo-grid");
+      grid.innerHTML = "";
+
+      const isBlockedCell = (r, c) => {
+        const inRedBase = r >= 0 && r <= 5 && c >= 0 && c <= 5;
+        const inGreenBase = r >= 0 && r <= 5 && c >= 9 && c <= 14;
+        const inBlueBase = r >= 9 && r <= 14 && c >= 0 && c <= 5;
+        const inYellowBase = r >= 9 && r <= 14 && c >= 9 && c <= 14;
+        const inCenterHome = r >= 6 && r <= 8 && c >= 6 && c <= 8;
+        return inRedBase || inGreenBase || inBlueBase || inYellowBase || inCenterHome;
+      };
+
+      // Place each 6x6 base matching its adjacent start & home lane:
+      // Top-Left = Red, Top-Right = Green, Bottom-Left = Blue, Bottom-Right = Yellow
+      grid.appendChild(createYardBlock("red", "var(--c-red)", 1, 1));
+      grid.appendChild(createYardBlock("green", "var(--c-green)", 1, 10));
+      grid.appendChild(createYardBlock("blue", "var(--c-blue)", 10, 1));
+      grid.appendChild(createYardBlock("yellow", "var(--c-yellow)", 10, 10));
+
+      // Place strict 3x3 center home
+      const centerBox = document.createElement("div");
+      centerBox.className = "finish-center";
+      centerBox.id = "finish-center-box";
+      centerBox.style.gridRow = "7 / span 3";
+      centerBox.style.gridColumn = "7 / span 3";
+      grid.appendChild(centerBox);
+
+      // Place every single 1x1 track and colored home-lane cell by explicit (row, col)
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+          if (isBlockedCell(r, c)) continue;
+
+          const cell = document.createElement("div");
+          cell.className = "track-cell";
+          cell.id = "cell-" + r + "-" + c;
+          cell.style.gridRowStart = String(r + 1);
+          cell.style.gridRowEnd = "span 1";
+          cell.style.gridColumnStart = String(c + 1);
+          cell.style.gridColumnEnd = "span 1";
+
+          // Colored home stretch lanes
+          if (r === 7 && c >= 1 && c <= 5) cell.classList.add("bg-red");
+          if (c === 7 && r >= 1 && r <= 5) cell.classList.add("bg-green");
+          if (r === 7 && c >= 9 && c <= 13) cell.classList.add("bg-yellow");
+          if (c === 7 && r >= 9 && r <= 13) cell.classList.add("bg-blue");
+
+          // Entry / Start squares with distinct color & directional arrow
+          if (r === 6 && c === 1) cell.classList.add("bg-red", "entry-marker", "entry-red");
+          if (r === 1 && c === 8) cell.classList.add("bg-green", "entry-marker", "entry-green");
+          if (r === 8 && c === 13) cell.classList.add("bg-yellow", "entry-marker", "entry-yellow");
+          if (r === 13 && c === 6) cell.classList.add("bg-blue", "entry-marker", "entry-blue");
+
+          // Home-stretch lane entry arrows
+          if (r === 7 && c === 0) cell.classList.add("lane-arrow", "lane-right");
+          if (r === 0 && c === 7) cell.classList.add("lane-arrow", "lane-down");
+          if (r === 7 && c === 14) cell.classList.add("lane-arrow", "lane-left");
+          if (r === 14 && c === 7) cell.classList.add("lane-arrow", "lane-up");
+
+          // Safe star squares
+          const trackIdx = TRACK_INDEX_BY_CELL[r + "-" + c];
+          if (trackIdx !== undefined && SAFE_SPOTS.has(trackIdx)) {
+            cell.classList.add("safe-star");
+          }
+
+          grid.appendChild(cell);
+        }
+      }
+    }
+
+    function createYardBlock(color, cssColor, startRow, startCol) {
+      const yard = document.createElement("div");
+      yard.className = "home-yard";
+      yard.style.backgroundColor = cssColor;
+      yard.style.gridRowStart = String(startRow);
+      yard.style.gridRowEnd = "span 6";
+      yard.style.gridColumnStart = String(startCol);
+      yard.style.gridColumnEnd = "span 6";
+
+      const box = document.createElement("div");
+      box.className = "home-yard-box";
+      for (let i = 0; i < 4; i++) {
+        const socket = document.createElement("div");
+        socket.className = "yard-socket";
+        socket.id = "socket-" + color + "-" + i;
+        socket.style.backgroundColor = cssColor;
+        box.appendChild(socket);
+      }
+      yard.appendChild(box);
+      return yard;
+    }
+
+    function startMatch() {
+      match.recorded = false;
+      match.gen++;
+      match.timers = 0;
+      match.paused = false;
+      match.pending.length = 0;
+      renderBoardSkeleton();
+
+      const allColors = ["red", "green", "yellow", "blue"];
+
+      match.activeColors = online.active
+        ? [...online.colors]
+        : computeActiveColors(state.userColor, state.playerCount);
+
+      const startingArray = state.ruleMode === "Quick" ? [0, -1, -1, -1] : [-1, -1, -1, -1];
+
+      allColors.forEach((col) => {
+        match.tokens[col] = match.activeColors.includes(col) ? [...startingArray] : [-1, -1, -1, -1];
+        setDicePips(col, 6);
+      });
+
+      match.turnIdx = 0;
+      match.diceNum = 6;
+      match.rolled = false;
+      match.rolling = false;
+      match.animating = false;
+      match.sixCount = 0;
+
+      document.getElementById("hud-mode-pill").textContent = state.ruleMode + " • " + state.playerCount + "P";
+
+      allColors.forEach((col) => {
+        const pod = document.getElementById("pod-" + col);
+        const nameEl = document.getElementById("name-" + col);
+        const rollBtn = document.getElementById("btn-roll-" + col);
+        const diceEl = document.getElementById("dice-" + col);
+
+        if (!match.activeColors.includes(col)) {
+          pod.style.opacity = "0.3";
+          nameEl.textContent = "নিষ্ক্রিয়";
+          rollBtn.style.visibility = "hidden";
+          diceEl.classList.add("dice-disabled");
+        } else {
+          pod.style.opacity = "1";
+          rollBtn.style.visibility = "visible";
+          const avEl = document.getElementById("avatar-" + col);
+          if (avEl) avEl.textContent = DEFAULT_AVATARS[col];
+          if (online.active) {
+            const info = onlineInfoFor(col);
+            if (col === online.myColor) {
+              nameEl.textContent = "আপনি (" + capFirst(col) + ")";
+              if (avEl) avEl.textContent = state.avatar;
+            } else {
+              nameEl.textContent = (info.name || "প্রতিপক্ষ") + " (" + capFirst(col) + ")";
+              if (avEl && info.avatar) avEl.textContent = info.avatar;
+            }
+          } else if (state.mode === "Vs Computer" && col === state.userColor) {
+            nameEl.textContent = (state.playerName || "আপনি") + " (" + capFirst(col) + ")";
+            if (avEl) avEl.textContent = state.avatar;
+          } else if (state.mode === "Pass & Play") {
+            nameEl.textContent = "প্লেয়ার (" + capFirst(col) + ")";
+          } else if (col === state.userColor) {
+            nameEl.textContent = "আপনি (" + capFirst(col) + ")";
+          } else {
+            nameEl.textContent = state.mode === "Vs Computer" ? "বট " + capFirst(col) : capFirst(col);
+          }
+        }
+      });
+
+      const restartBtn = document.getElementById("btn-pause-restart");
+      if (restartBtn) restartBtn.style.display = online.active ? "none" : "";
+      const phrasesBtn = document.getElementById("btn-phrases");
+      if (phrasesBtn) phrasesBtn.style.display = online.active ? "" : "none";
+      const chatBtn = document.getElementById("btn-chat");
+      if (chatBtn) chatBtn.style.display = online.active ? "" : "none";
+      resetChat();
+      const voiceBox = document.getElementById("voice-box");
+      if (voiceBox) voiceBox.style.visibility = online.active ? "visible" : "hidden";
+      updateVoiceUI();
+
+      drawAllShieldTokens();
+      refreshTurnUI();
+      navigateTo("screen-game");
+      showToast(state.playerCount + " প্লেয়ার " + state.ruleMode + " মোড শুরু!");
+    }
+
+    function coordsForStep(color, step) {
+      if (step <= 50) {
+        const trackPos = (START_INDEX[color] + step) % 52;
+        return OUTER_TRACK[trackPos];
+      }
+      return HOME_LANES[color][step - 51];
+    }
+
+    function movableTokenIndices(color, dice) {
+      const list = [];
+      match.tokens[color].forEach((step, idx) => {
+        if (step === -1 && dice === 6) {
+          list.push(idx);
+        } else if (step >= 0 && step < 56 && step + dice <= 56) {
+          list.push(idx);
+        }
+      });
+      return list;
+    }
+
+    function drawAllShieldTokens() {
+      const grid = document.getElementById("ludo-grid");
+      grid.querySelectorAll(".shield-token").forEach((el) => el.remove());
+      grid.querySelectorAll(".cell-stacked").forEach((cell) => cell.classList.remove("cell-stacked"));
+
+      const activeColor = match.activeColors[match.turnIdx];
+      const activeIsBot = !isLocalPlayer(activeColor);
+      const readyList = (match.rolled && !match.animating)
+        ? movableTokenIndices(activeColor, match.diceNum)
+        : [];
+      const winCount = state.ruleMode === "Quick" ? 1 : 4;
+      const crests = ["★", "⚡", "❖", "✦"];
+
+      match.activeColors.forEach((col) => {
+        let homeDone = 0;
+        match.tokens[col].forEach((step, idx) => {
+          if (step === 56) homeDone++;
+
+          const token = createShieldTokenElement(col, crestFor(idx));
+
+          if (col === activeColor && !activeIsBot && readyList.includes(idx)) {
+            token.classList.add("token-movable");
+            token.onclick = (ev) => {
+              ev.stopPropagation();
+              requestTokenMove(col, idx);
+            };
+          }
+
+          if (step === -1) {
+            const socket = document.getElementById("socket-" + col + "-" + idx);
+            if (socket) socket.appendChild(token);
+          } else if (step === 56) {
+            const centerBox = document.getElementById("finish-center-box");
+            token.style.width = "12px";
+            token.style.height = "12px";
+            if (centerBox) centerBox.appendChild(token);
+          } else {
+            const [r, c] = coordsForStep(col, step);
+            const cell = document.getElementById("cell-" + r + "-" + c);
+            if (cell) {
+              if (cell.children.length > 0) cell.classList.add("cell-stacked");
+              cell.appendChild(token);
+            }
+          }
+        });
+
+        document.getElementById("progress-" + col).textContent = "হোমে: " + homeDone + "/" + winCount;
+      });
+    }
+
+    function setDicePips(color, value) {
+      const pipMap = {
+        1: [5],
+        2: [1, 9],
+        3: [1, 5, 9],
+        4: [1, 3, 7, 9],
+        5: [1, 3, 5, 7, 9],
+        6: [1, 3, 4, 6, 7, 9]
+      };
+      const diceBox = document.getElementById("dice-" + color);
+      if (!diceBox) return;
+      const pips = diceBox.querySelectorAll(".dice-pip");
+      pips.forEach((pip, index) => {
+        const slotNum = index + 1;
+        pip.classList.remove("pip-on", "pip-accent");
+        if (pipMap[value].includes(slotNum)) {
+          pip.classList.add("pip-on");
+          if (value === 1 || value === 6) {
+            pip.classList.add("pip-accent");
+          }
+        }
+      });
+    }
+
+    function onPlayerRollAction(clickedColor) {
+      if (match.rolling || match.rolled || match.animating) return;
+      const currentColor = match.activeColors[match.turnIdx];
+      if (clickedColor !== currentColor) {
+        showToast("এখন " + capFirst(currentColor) + " এর চাল!");
+        return;
+      }
+      if (!isLocalPlayer(currentColor)) return;
+      if (online.active) {
+        if (online.sent) return;
+        sendOnlineEvent({ t: "roll", c: currentColor, v: Math.floor(Math.random() * 6) + 1 });
+        return;
+      }
+      rollDiceFor(currentColor);
+    }
+
+    function requestTokenMove(color, idx) {
+      if (online.active) {
+        if (online.sent || !match.rolled || match.animating) return;
+        sendOnlineEvent({ t: "move", c: color, i: idx });
+        return;
+      }
+      stepMoveToken(color, idx);
+    }
+
+    function rollDiceFor(currentColor, forcedValue) {
+      match.rolling = true;
+      AudioEngine.rollDice();
+      triggerVibe(25);
+
+      const diceEl = document.getElementById("dice-" + currentColor);
+      if (diceEl) diceEl.classList.add("dice-spinning");
+
+      let ticks = 0;
+      const spinTimer = setInterval(() => {
+        setDicePips(currentColor, Math.floor(Math.random() * 6) + 1);
+        ticks++;
+        if (ticks > 5) clearInterval(spinTimer);
+      }, 65);
+
+      later(() => {
+        if (diceEl) diceEl.classList.remove("dice-spinning");
+        const finalVal = forcedValue || (Math.floor(Math.random() * 6) + 1);
+        match.diceNum = finalVal;
+        match.rolling = false;
+        match.rolled = true;
+        setDicePips(currentColor, finalVal);
+
+        if (finalVal === 6) {
+          match.sixCount++;
+          if (match.sixCount >= 3) {
+            showToast("টানা তিনবার ৬! " + capFirst(currentColor) + " এর চাল বাতিল");
+            match.sixCount = 0;
+            later(nextPlayerTurn, 850);
+            return;
+          }
+        } else {
+          match.sixCount = 0;
+        }
+
+        const movable = movableTokenIndices(currentColor, finalVal);
+        if (movable.length === 0) {
+          showToast(capFirst(currentColor) + ": " + finalVal + " উঠেছে — চাল নেই");
+          later(nextPlayerTurn, 850);
+        } else {
+          drawAllShieldTokens();
+          const isBotTurn = isBotColor(currentColor);
+          if (isBotTurn) {
+            const chosenIdx = pickBotToken(currentColor, movable, finalVal);
+            later(() => stepMoveToken(currentColor, chosenIdx), 450);
+          } else if (movable.length === 1) {
+            later(() => stepMoveToken(currentColor, movable[0]), 340);
+          } else {
+            showToast(isLocalPlayer(currentColor)
+              ? capFirst(currentColor) + ": " + finalVal + " উঠেছে! শিল্ড গুটিতে ট্যাপ করুন"
+              : capFirst(currentColor) + ": " + finalVal + " উঠেছে — প্রতিপক্ষ গুটি বাছছে...");
+          }
+        }
+      }, 450);
+    }
+
+    function pickBotToken(color, movable, dice) {
+      for (const idx of movable) {
+        const s = match.tokens[color][idx];
+        const dest = s === -1 ? 0 : s + dice;
+        if (dest >= 0 && dest <= 50) {
+          const trackIdx = (START_INDEX[color] + dest) % 52;
+          if (!SAFE_SPOTS.has(trackIdx)) {
+            const hitsEnemy = match.activeColors.some((enemy) => {
+              if (enemy === color) return false;
+              return match.tokens[enemy].some((es) => es >= 0 && es <= 50 && ((START_INDEX[enemy] + es) % 52) === trackIdx);
+            });
+            if (hitsEnemy) return idx;
+          }
+        }
+      }
+      const inBase = movable.find((idx) => match.tokens[color][idx] === -1);
+      if (inBase !== undefined) return inBase;
+      return [...movable].sort((a, b) => match.tokens[color][b] - match.tokens[color][a])[0];
+    }
+
+    function stepMoveToken(color, tokenIdx) {
+      if (!match.rolled || match.animating) return;
+      const dice = match.diceNum;
+      const startStep = match.tokens[color][tokenIdx];
+
+      match.animating = true;
+      match.rolled = false;
+
+      if (startStep === -1 && dice === 6) {
+        match.tokens[color][tokenIdx] = 0;
+        AudioEngine.stepHop();
+        triggerVibe(20);
+        drawAllShieldTokens();
+        completeTokenMove(color, 0, dice);
+        return;
+      }
+
+      let remaining = dice;
+      const g = match.gen;
+      const hopInterval = setInterval(() => {
+        if (g !== match.gen) { clearInterval(hopInterval); return; }
+        if (match.paused) return;
+        match.tokens[color][tokenIdx]++;
+        AudioEngine.stepHop();
+        drawAllShieldTokens();
+        remaining--;
+
+        if (remaining <= 0) {
+          clearInterval(hopInterval);
+          completeTokenMove(color, match.tokens[color][tokenIdx], dice);
+        }
+      }, 140);
+    }
+
+    function completeTokenMove(color, landedStep, dice) {
+      match.animating = false;
+      let didCapture = false;
+
+      if (landedStep >= 0 && landedStep <= 50) {
+        const trackIdx = (START_INDEX[color] + landedStep) % 52;
+        if (!SAFE_SPOTS.has(trackIdx)) {
+          match.activeColors.forEach((other) => {
+            if (other === color) return;
+            match.tokens[other].forEach((oStep, oIdx) => {
+              if (oStep >= 0 && oStep <= 50 && ((START_INDEX[other] + oStep) % 52) === trackIdx) {
+                match.tokens[other][oIdx] = -1;
+                didCapture = true;
+                AudioEngine.captureToken();
+                triggerVibe(50);
+                showToast("💥 " + capFirst(color) + " প্রতিপক্ষের গুটি কেটেছে!");
+              }
+            });
+          });
+        }
+      }
+
+      drawAllShieldTokens();
+
+      const homeCount = match.tokens[color].filter((s) => s === 56).length;
+      const targetToWin = state.ruleMode === "Quick" ? 1 : 4;
+      if (homeCount >= targetToWin) {
+        AudioEngine.victoryFanfare();
+        later(() => showResultScreen(color), 450);
+        return;
+      }
+
+      if (dice === 6 || didCapture || landedStep === 56) {
+        showToast(capFirst(color) + " বোনাস চাল পেয়েছে!");
+        refreshTurnUI();
+        runBotIfTurn();
+      } else {
+        nextPlayerTurn();
+      }
+    }
+
+    function nextPlayerTurn() {
+      match.rolled = false;
+      match.sixCount = 0;
+      match.turnIdx = (match.turnIdx + 1) % match.activeColors.length;
+      drawAllShieldTokens();
+      refreshTurnUI();
+      runBotIfTurn();
+    }
+
+    function refreshTurnUI() {
+      const currentColor = match.activeColors[match.turnIdx];
+      const isBot = isBotColor(currentColor);
+      const isRemote = !isBot && !isLocalPlayer(currentColor);
+
+      ["red", "green", "yellow", "blue"].forEach((col) => {
+        const pod = document.getElementById("pod-" + col);
+        const diceEl = document.getElementById("dice-" + col);
+        const btn = document.getElementById("btn-roll-" + col);
+
+        pod.classList.remove("pod-active-red", "pod-active-green", "pod-active-yellow", "pod-active-blue");
+        diceEl.classList.add("dice-disabled");
+        btn.classList.remove("ready-pulse");
+        btn.style.opacity = "0.45";
+        btn.textContent = "অপেক্ষা";
+
+        if (col === currentColor) {
+          pod.classList.add("pod-active-" + col);
+          diceEl.classList.remove("dice-disabled");
+          btn.style.opacity = "1";
+          if (isBot) {
+            btn.textContent = "বট চাল দিচ্ছে...";
+          } else if (isRemote) {
+            btn.textContent = "প্রতিপক্ষ চাল দিচ্ছে...";
+          } else {
+            btn.textContent = "🎲 চাল দিন";
+            btn.classList.add("ready-pulse");
+          }
+        }
+      });
+
+      document.getElementById("hud-turn-label").textContent = capFirst(currentColor) + " এর চাল";
+    }
+
+    function runBotIfTurn() {
+      const currentColor = match.activeColors[match.turnIdx];
+      if (state.mode === "Vs Computer" && currentColor !== state.userColor) {
+        later(() => rollDiceFor(currentColor), 650);
+      }
+    }
+
+    function sendEmoji(emojiChar) { sendReaction({ e: emojiChar }); }
+
+    function sendPhrase(i) {
+      closeModal("modal-phrases");
+      sendReaction({ p: i });
+    }
+
+    let lastReactAt = 0;
+    const lastShownReact = {};
+
+    function sendReaction(payload) {
+      const now = Date.now();
+      if (now - lastReactAt < 1200) return;
+      lastReactAt = now;
+      if (online.active && online.started && !online.finished && fbApi) {
+        fbApi.push(roomRef("reacts"), Object.assign({ c: online.myColor, by: online.uid }, payload)).catch(() => {});
+        return;
+      }
+      if (payload.e) floatEmoji(payload.e);
+    }
+
+    function handleReaction(r) {
+      if (!r || typeof r !== "object") return;
+      if (typeof r.m === "string") { receiveChat(r); return; }
+      if (!match.activeColors.includes(r.c)) return;
+      let text = null;
+      if (typeof r.e === "string" && REACT_EMOJIS.includes(r.e)) text = r.e;
+      else if (Number.isInteger(r.p) && REACT_PHRASES[r.p]) text = REACT_PHRASES[r.p];
+      if (!text) return;
+      const now = Date.now();
+      if (lastShownReact[r.c] && now - lastShownReact[r.c] < 800) return; // anti-spam
+      lastShownReact[r.c] = now;
+      showReactionBubble(r.c, text);
+      if (r.by !== online.uid) AudioEngine.stepHop();
+    }
+
+    function showReactionBubble(col, text) {
+      const shell = document.getElementById("app-shell");
+      const pod = document.getElementById("pod-" + col);
+      if (!shell || !pod) return;
+      const s = shell.getBoundingClientRect();
+      const p = pod.getBoundingClientRect();
+      const b = document.createElement("div");
+      b.className = "react-bubble";
+      b.textContent = text;
+      b.style.left = (p.left - s.left + p.width / 2) + "px";
+      b.style.top = (p.bottom - s.top + 4) + "px";
+      shell.appendChild(b);
+      setTimeout(() => b.remove(), 2300);
+    }
+
+    function floatEmoji(emojiChar) {
+      const shell = document.getElementById("app-shell");
+      const pop = document.createElement("div");
+      pop.className = "emoji-pop";
+      pop.textContent = emojiChar;
+      pop.style.left = (25 + Math.random() * 50) + "%";
+      pop.style.bottom = "82px";
+      shell.appendChild(pop);
+      AudioEngine.stepHop();
+      setTimeout(() => pop.remove(), 1400);
+    }
+
+    function showResultScreen(winnerCol) {
+      if (online.active) finishOnlineSession();
+      const humanWon = online.active ? winnerCol === online.myColor : (state.mode !== "Vs Computer" || winnerCol === state.userColor);
+      const winnerLabel = playerLabel(winnerCol);
+      document.getElementById("result-winner-name").textContent = winnerLabel;
+      document.getElementById("result-subtitle").textContent = capFirst(winnerCol) + " রাজকীয় বোর্ড জয় করেছে!";
+
+      const score = (c) => match.tokens[c].reduce((a, st) => a + st + 1, 0);
+      const runners = match.activeColors
+        .filter((c) => c !== winnerCol)
+        .sort((a, b) => score(b) - score(a));
+
+      const listEl = document.getElementById("result-runners-list");
+      listEl.innerHTML = "";
+
+      let rewardCoins = 0;
+      let rewardGems = 0;
+      if (humanWon) { rewardCoins += 1000; rewardGems += 10; }
+
+      runners.forEach((col, i) => {
+        const row = document.createElement("div");
+        row.className = "glass-card";
+        row.style.padding = "10px 14px";
+        row.style.display = "flex";
+        row.style.justifyContent = "space-between";
+        row.style.fontSize = "13px";
+        let bonusText = "";
+        if (isMine(col)) {
+          const b = i === 0 ? 250 : 100;
+          rewardCoins += b;
+          bonusText = "+" + b.toLocaleString() + " কয়েন";
+        }
+        const name = playerLabel(col);
+        row.innerHTML = "<span><strong>#" + (i + 2) + "</strong> " + name + "</span><span style='color: var(--text-muted);'>" + bonusText + "</span>";
+        listEl.appendChild(row);
+      });
+
+      document.getElementById("result-reward-line").textContent = rewardCoins > 0 || rewardGems > 0
+        ? "🪙 +" + rewardCoins.toLocaleString() + " কয়েন" + (rewardGems ? "  |  💎 +" + rewardGems + " জেম" : "")
+        : "এবার কোনো পুরস্কার নেই — আবার চেষ্টা করুন!";
+
+      state.coins += rewardCoins;
+      state.gems += rewardGems;
+      document.getElementById("lobby-coins").textContent = state.coins.toLocaleString();
+      document.getElementById("lobby-gems").textContent = state.gems.toLocaleString();
+      recordMatch(winnerCol, humanWon);
+      persist();
+      navigateTo("screen-result");
+      if (humanWon && (state.mode !== "Pass & Play" || online.active)) launchConfetti();
+    }
+
+    /* =========================================================================
+       SAVE / PROFILE / HISTORY / SECRET CODE
+       ========================================================================= */
+    const SAVE_KEY = "ludoRoyal.save.v1";
+    const THEME_NAMES = { royal: "Royal Heritage", emerald: "Emerald Velvet", neon: "Midnight Neon",
+                          ivory: "Daylight Ivory", sunset: "Sunset Blaze", ocean: "Deep Ocean" };
+    const AVATARS = ["🦁", "🐯", "🐉", "🦅", "🐺", "🦊", "🐼", "🐸", "👑", "🛡️", "⚔️", "🚀"];
+    const DEFAULT_AVATARS = { red: "🦁", green: "🐉", yellow: "🐯", blue: "🦅" };
+    const REACT_EMOJIS = ["😂", "🔥", "🛡️", "😱"];
+    const REACT_PHRASES = ["ভালো চাল! 👏", "দ্রুত খেলো ⏩", "আবার খেলি? 🔁", "GG 🤝", "ইশ, অল্পের জন্য 😅", "আমি আসছি! 😎"];
+    const ADMIN_SALT = "ludo-royal-v1|";
+    const ADMIN_HASH = "d6df1f9c09fc330e024715f730b4c2b0921b43a80207fb5fe061033371f9e9c5";
+
+    Object.assign(state, { playerName: "প্লেয়ার", avatar: "🦁", dailyDay: "", stats: { played: 0, wins: 0 }, statsOn: { played: 0, wins: 0 }, history: [],
+      tokenShape: "shield", tokenCrest: "mix", tokenRim: "gold", btnStyle: "classic", diceStyle: "classic" });
+    let pendingAvatar = "🦁";
+
+    function cleanName(v) {
+      return String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 12);
+    }
+
+    function todayKey() {
+      const d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+
+    function persist() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+          coins: state.coins, gems: state.gems, dailyDay: state.dailyDay, theme: state.themeKey,
+          sound: document.getElementById("opt-sound-toggle").checked,
+          vibe: document.getElementById("opt-vibe-toggle").checked,
+          name: state.playerName, avatar: state.avatar, stats: state.stats, statsOn: state.statsOn, history: state.history,
+          tokenShape: state.tokenShape, tokenCrest: state.tokenCrest, tokenRim: state.tokenRim,
+          btnStyle: state.btnStyle, diceStyle: state.diceStyle
+        }));
+      } catch (e) { /* storage unavailable (private mode): game still works */ }
+    }
+
+    function refreshWallet() {
+      document.getElementById("lobby-coins").textContent = state.coins.toLocaleString();
+      document.getElementById("lobby-gems").textContent = state.gems.toLocaleString();
+    }
+
+    function refreshProfileUI() {
+      document.getElementById("home-avatar").textContent = state.avatar;
+      document.getElementById("home-name").textContent = state.playerName;
+    }
+
+    function loadSaved() {
+      let d = null;
+      try { d = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch (e) { d = null; }
+      if (d && typeof d === "object") {
+        if (Number.isFinite(d.coins)) state.coins = Math.max(0, Math.floor(d.coins));
+        if (Number.isFinite(d.gems)) state.gems = Math.max(0, Math.floor(d.gems));
+        if (typeof d.dailyDay === "string") state.dailyDay = d.dailyDay;
+        if (THEME_NAMES[d.theme]) state.themeKey = d.theme;
+        const nm = cleanName(d.name);
+        if (nm) state.playerName = nm;
+        if (AVATARS.includes(d.avatar)) state.avatar = d.avatar;
+        if (d.stats && Number.isFinite(d.stats.played) && Number.isFinite(d.stats.wins)) {
+          state.stats = { played: d.stats.played, wins: d.stats.wins };
+        }
+        if (d.statsOn && Number.isFinite(d.statsOn.played) && Number.isFinite(d.statsOn.wins)) {
+          state.statsOn = { played: d.statsOn.played, wins: d.statsOn.wins };
+        }
+        if (Array.isArray(d.history)) state.history = d.history.filter((h) => h && typeof h === "object").slice(0, 40);
+        state.tokenShape = pickKey(TOKEN_SHAPES, d.tokenShape, "shield");
+        state.tokenCrest = pickKey(TOKEN_CRESTS, d.tokenCrest, "mix");
+        state.tokenRim = pickKey(TOKEN_RIMS, d.tokenRim, "gold");
+        state.btnStyle = pickKey(BTN_STYLES, d.btnStyle, "classic");
+        state.diceStyle = pickKey(DICE_STYLES, d.diceStyle, "classic");
+        document.getElementById("opt-sound-toggle").checked = d.sound !== false;
+        document.getElementById("opt-vibe-toggle").checked = d.vibe !== false;
+      }
+      state.dailyClaimed = state.dailyDay === todayKey();
+      if (state.dailyClaimed) document.getElementById("daily-reward-btn").textContent = "✓ রিওয়ার্ড সংগৃহীত";
+      applyTheme(state.themeKey);
+      refreshWallet();
+      refreshProfileUI();
+      applyStyles();
+      ["opt-sound-toggle", "opt-vibe-toggle"].forEach((id) => {
+        document.getElementById(id).addEventListener("change", persist);
+      });
+      const list = document.getElementById("phrases-list");
+      REACT_PHRASES.forEach((txt, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "selectable-option";
+        b.style.fontSize = "12.5px";
+        b.textContent = txt;
+        b.onclick = () => sendPhrase(i);
+        list.appendChild(b);
+      });
+    }
+
+    // players' names can arrive just after the match starts: keep the pods in sync
+    function refreshOnlinePods() {
+      match.activeColors.forEach((col) => {
+        if (col === online.myColor) return;
+        const info = onlineInfoFor(col);
+        const nameEl = document.getElementById("name-" + col);
+        const avEl = document.getElementById("avatar-" + col);
+        if (nameEl) nameEl.textContent = (info.name || "প্রতিপক্ষ") + " (" + capFirst(col) + ")";
+        if (avEl && info.avatar) avEl.textContent = info.avatar;
+      });
+    }
+
+    function onlineInfoFor(col) {
+      const p = Object.values(online.players || {}).find((x) => x && x.color === col);
+      return { name: cleanName(p && p.name), avatar: (p && AVATARS.includes(p.avatar)) ? p.avatar : null };
+    }
+
+    /* ---------- profile ---------- */
+    function openProfile() {
+      pendingAvatar = state.avatar;
+      document.getElementById("profile-name-input").value = state.playerName;
+      const grid = document.getElementById("profile-avatar-grid");
+      grid.innerHTML = "";
+      AVATARS.forEach((a) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "avatar-choice" + (a === pendingAvatar ? " active-choice" : "");
+        b.textContent = a;
+        b.onclick = () => {
+          pendingAvatar = a;
+          grid.querySelectorAll(".avatar-choice").forEach((x) => x.classList.toggle("active-choice", x === b));
+        };
+        grid.appendChild(b);
+      });
+      openModal("modal-profile");
+    }
+
+    function saveProfile() {
+      const nm = cleanName(document.getElementById("profile-name-input").value);
+      if (!nm) { showToast("একটা নাম লিখুন"); return; }
+      state.playerName = nm;
+      state.avatar = pendingAvatar;
+      refreshProfileUI();
+      persist();
+      closeModal("modal-profile");
+      showToast("প্রোফাইল সেভ হয়েছে ✔");
+    }
+
+    /* ---------- history ---------- */
+    function recordMatch(winnerCol, humanWon) {
+      if (match.recorded) return;
+      match.recorded = true;
+      const kind = online.active ? "online" : "offline";
+      const counted = state.mode === "Vs Computer" || online.active;
+      if (counted) {
+        const st = kind === "online" ? state.statsOn : state.stats;
+        st.played++;
+        if (humanWon) st.wins++;
+      }
+      state.history.unshift({
+        ts: Date.now(), kind, mode: state.mode, rule: state.ruleMode, n: match.activeColors.length,
+        winner: playerLabel(winnerCol), res: counted ? (humanWon ? "win" : "loss") : "na"
+      });
+      state.history = state.history.slice(0, 40);
+    }
+
+    let historyTab = "offline";
+    function kindOf(h) { return h.kind || (isOnlineModeName(h.mode) ? "online" : "offline"); }
+    function setHistoryTab(t) { historyTab = t; renderHistory(); }
+    function openHistory() { renderHistory(); openModal("modal-history"); }
+
+    function renderHistory() {
+      document.getElementById("hist-tab-offline").classList.toggle("active-choice", historyTab === "offline");
+      document.getElementById("hist-tab-online").classList.toggle("active-choice", historyTab === "online");
+      const st = historyTab === "online" ? state.statsOn : state.stats;
+      const rate = st.played ? Math.round((st.wins / st.played) * 100) : 0;
+      document.getElementById("history-summary").innerHTML = "";
+      ["খেলা: " + st.played, "জয়: " + st.wins, "জয়ের হার: " + rate + "%"].forEach((t) => {
+        const sp = document.createElement("span");
+        sp.textContent = t;
+        document.getElementById("history-summary").appendChild(sp);
+      });
+      const list = document.getElementById("history-list");
+      list.innerHTML = "";
+      const shown = state.history.filter((h) => kindOf(h) === historyTab);
+      if (!shown.length) {
+        const empty = document.createElement("div");
+        empty.style.cssText = "text-align:center; font-size:12.5px; color: var(--text-muted); padding: 18px 0;";
+        empty.textContent = "এখনো কোনো ম্যাচ খেলা হয়নি";
+        list.appendChild(empty);
+      }
+      shown.forEach((h) => {
+        const row = document.createElement("div");
+        row.className = "glass-card";
+        row.style.cssText = "padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px;";
+        const left = document.createElement("div");
+        const t1 = document.createElement("div");
+        t1.style.fontWeight = "800";
+        t1.textContent = String(h.mode || "") + " • " + String(h.rule || "") + " • " + (Number(h.n) || 0) + " জন";
+        const t2 = document.createElement("div");
+        t2.style.cssText = "font-size: 10.5px; color: var(--text-muted);";
+        const when = new Date(Number(h.ts) || 0);
+        t2.textContent = when.toLocaleDateString() + " " + when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " • বিজয়ী: " + String(h.winner || "");
+        left.appendChild(t1);
+        left.appendChild(t2);
+        const badge = document.createElement("span");
+        badge.style.fontWeight = "900";
+        badge.textContent = h.res === "win" ? "✅ জয়" : h.res === "loss" ? "❌ হার" : "•";
+        row.appendChild(left);
+        row.appendChild(badge);
+        list.appendChild(row);
+      });
+    }
+
+
+    /* ---------- গুটি / চাল বাটন / ডাইস ডিজাইন ---------- */
+    const TOKEN_SHAPES = {
+      shield:   { name: "শিল্ড",   clip: null },
+      circle:   { name: "গোল",     clip: "circle(50% at 50% 50%)" },
+      diamond:  { name: "হীরা",    clip: "polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)" },
+      star:     { name: "তারা",    clip: "polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)" },
+      square:   { name: "চৌকো",    clip: "inset(6% round 28%)" },
+      triangle: { name: "ত্রিভুজ", clip: "polygon(50% 4%, 98% 92%, 2% 92%)" },
+      octagon:  { name: "অষ্টভুজ", clip: "polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%)" },
+      cross:    { name: "ক্রস",    clip: "polygon(35% 0%, 65% 0%, 65% 35%, 100% 35%, 100% 65%, 65% 65%, 65% 100%, 35% 100%, 35% 65%, 0% 65%, 0% 35%, 35% 35%)" },
+      pentagon: { name: "পঞ্চভুজ", clip: "polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)" },
+      leaf:     { name: "পাতা",    clip: "inset(0 round 50% 0 50% 0)" }
+    };
+    const TOKEN_RIMS = {
+      gold:    { name: "সোনালি",  bg: null },
+      silver:  { name: "রূপালি",  bg: "linear-gradient(145deg, #f8fafc 0%, #94a3b8 52%, #334155 100%)" },
+      copper:  { name: "তামা",    bg: "linear-gradient(145deg, #fdba74 0%, #c2410c 52%, #431407 100%)" },
+      dark:    { name: "কালো",    bg: "linear-gradient(145deg, #64748b 0%, #0f172a 100%)" },
+      white:   { name: "সাদা",    bg: "#ffffff" },
+      rainbow: { name: "রংধনু",   bg: "linear-gradient(135deg, #f43f5e, #facc15, #34d399, #38bdf8, #a78bfa)" }
+    };
+    const TOKEN_CRESTS = {
+      mix:   { name: "মিশ্র",  ch: null },
+      star:  { name: "তারা",   ch: "★" },
+      number:{ name: "নম্বর",  ch: null },
+      crown: { name: "মুকুট",  ch: "♛" },
+      dot:   { name: "বিন্দু", ch: "●" },
+      heart: { name: "হৃদয়",  ch: "♥" },
+      sword: { name: "তলোয়ার", ch: "⚔" },
+      bolt:  { name: "বিদ্যুৎ", ch: "⚡" },
+      none:  { name: "ফাঁকা",  ch: "" }
+    };
+    const BTN_STYLES = {
+      classic: { name: "ক্লাসিক" }, pill: { name: "পিল" }, outline: { name: "আউটলাইন" },
+      neon: { name: "নিয়ন" }, chunky: { name: "3D" }, square: { name: "চৌকো" },
+      gold: { name: "গোল্ড" }, glass: { name: "গ্লাস" }
+    };
+    const DICE_STYLES = {
+      classic: { name: "থিম" }, ivory: { name: "আইভরি" }, gold: { name: "সোনালি" },
+      dark: { name: "কালো" }, ruby: { name: "রুবি" }, sapphire: { name: "নীলা" },
+      round: { name: "গোল" }, glass: { name: "গ্লাস" }
+    };
+
+    function pickKey(map, v, def) {
+      return (typeof v === "string" && Object.prototype.hasOwnProperty.call(map, v)) ? v : def;
+    }
+
+    (function injectTokenCss() {
+      let css = "";
+      Object.keys(TOKEN_SHAPES).forEach((k) => {
+        const c = TOKEN_SHAPES[k].clip;
+        if (c) css += '.shield-token[data-shape="' + k + '"] .shield-rim, .shield-token[data-shape="' + k + '"] .shield-gem { clip-path: ' + c + '; }\n';
+      });
+      Object.keys(TOKEN_RIMS).forEach((k) => {
+        const b = TOKEN_RIMS[k].bg;
+        if (b) css += '.shield-token[data-rim="' + k + '"]:not(.token-movable) .shield-rim { background: ' + b + '; }\n';
+      });
+      const el = document.createElement("style");
+      el.textContent = css;
+      document.head.appendChild(el);
+    })();
+
+    function crestChar(key, idx) {
+      if (key === "mix") return ["★", "⚡", "❖", "✦"][idx % 4];
+      if (key === "number") return String(idx + 1);
+      const c = TOKEN_CRESTS[key];
+      return c && c.ch != null ? c.ch : "★";
+    }
+    function crestFor(idx) { return crestChar(state.tokenCrest, idx); }
+
+    function applyStyles() {
+      document.querySelectorAll("#screen-setup .shield-token").forEach((t) => {
+        t.dataset.shape = state.tokenShape;
+        t.dataset.rim = state.tokenRim;
+      });
+      document.querySelectorAll("#screen-game .action-roll-btn").forEach((b) => { b.dataset.btn = state.btnStyle; });
+      document.querySelectorAll("#screen-game .dice-cube").forEach((d) => { d.dataset.dice = state.diceStyle; });
+      if (document.getElementById("screen-game").classList.contains("active")) drawAllShieldTokens();
+    }
+
+    function setStyle(field, key) {
+      state[field] = key;
+      persist();
+      applyStyles();
+      renderStyleStudio();
+      AudioEngine.stepHop();
+    }
+
+    function openStyleStudio() { renderStyleStudio(); openModal("modal-style"); }
+
+    function mkTokenPreview(color, crest, shape, rim) {
+      const holder = document.createElement("div");
+      holder.style.cssText = "width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; margin: 0 auto;";
+      const t = createShieldTokenElement(color, crest, { shape: shape, rim: rim });
+      t.style.cursor = "default";
+      holder.appendChild(t);
+      return holder;
+    }
+    function mkBtnPreview(key) {
+      const b = document.createElement("span");
+      b.className = "action-roll-btn";
+      b.dataset.btn = key;
+      b.style.setProperty("--pc", "#dc2626");
+      b.style.setProperty("--pt", "#ffffff");
+      b.style.margin = "0";
+      b.textContent = "🎲 চাল দিন";
+      return b;
+    }
+    function mkDicePreview(key) {
+      const d = document.createElement("div");
+      d.className = "dice-cube";
+      d.dataset.dice = key;
+      d.style.cursor = "default";
+      for (let i = 1; i <= 9; i++) {
+        const p = document.createElement("span");
+        p.className = "dice-pip" + ([1, 3, 5, 7, 9].includes(i) ? " pip-on" : "");
+        d.appendChild(p);
+      }
+      return d;
+    }
+
+    function addStyleSection(host, title, map, current, field, preview) {
+      const h = document.createElement("div");
+      h.style.cssText = "font-size: 12px; font-weight: 800; color: var(--text-secondary); margin-bottom: 7px;";
+      h.textContent = title;
+      const grid = document.createElement("div");
+      grid.style.cssText = "display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;";
+      Object.keys(map).forEach((key) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "selectable-option" + (key === current ? " active-choice" : "");
+        b.style.padding = "8px 3px";
+        const pv = document.createElement("div");
+        pv.style.cssText = "min-height: 34px; display: flex; align-items: center; justify-content: center; margin-bottom: 4px;";
+        pv.appendChild(preview(key));
+        const lb = document.createElement("div");
+        lb.style.cssText = "font-size: 10.5px; font-weight: 800;";
+        lb.textContent = map[key].name;
+        b.appendChild(pv);
+        b.appendChild(lb);
+        b.onclick = () => setStyle(field, key);
+        grid.appendChild(b);
+      });
+      const sec = document.createElement("div");
+      sec.appendChild(h);
+      sec.appendChild(grid);
+      host.appendChild(sec);
+    }
+
+    function renderStyleStudio() {
+      const modalBox = document.querySelector("#modal-style .modal-box");
+      const scroll = modalBox ? modalBox.scrollTop : 0;
+
+      const pv = document.getElementById("style-preview");
+      pv.innerHTML = "";
+      ["red", "green", "yellow", "blue"].forEach((c, i) => {
+        pv.appendChild(mkTokenPreview(c, crestFor(i), state.tokenShape, state.tokenRim));
+      });
+      pv.appendChild(mkBtnPreview(state.btnStyle));
+      pv.appendChild(mkDicePreview(state.diceStyle));
+
+      const host = document.getElementById("style-body");
+      host.innerHTML = "";
+      addStyleSection(host, "১. গুটির আকৃতি", TOKEN_SHAPES, state.tokenShape, "tokenShape",
+        (k) => mkTokenPreview("red", crestFor(0), k, state.tokenRim));
+      addStyleSection(host, "২. গুটির বর্ডার", TOKEN_RIMS, state.tokenRim, "tokenRim",
+        (k) => mkTokenPreview("blue", crestFor(0), state.tokenShape, k));
+      addStyleSection(host, "৩. গুটির চিহ্ন", TOKEN_CRESTS, state.tokenCrest, "tokenCrest",
+        (k) => mkTokenPreview("green", crestChar(k, 0), state.tokenShape, state.tokenRim));
+      addStyleSection(host, "৪. চাল বাটন", BTN_STYLES, state.btnStyle, "btnStyle", mkBtnPreview);
+      addStyleSection(host, "৫. ডাইস", DICE_STYLES, state.diceStyle, "diceStyle", mkDicePreview);
+
+      if (modalBox) modalBox.scrollTop = scroll;
+    }
+
+
+    /* ---------- ফ্রি টেক্সট চ্যাট (অনলাইন ম্যাচ) ---------- */
+    const CHAT_COLORS = { red: "#f87171", green: "#34d399", yellow: "#fbbf24", blue: "#60a5fa" };
+    const chatLog = [];
+    let chatUnread = 0;
+    let lastChatAt = 0;
+
+    function cleanChat(v) {
+      return String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 200);
+    }
+
+    function resetChat() {
+      chatLog.length = 0;
+      chatUnread = 0;
+      const list = document.getElementById("chat-list");
+      if (list) list.innerHTML = "";
+      updateChatBadge();
+    }
+
+    function updateChatBadge() {
+      const b = document.getElementById("chat-badge");
+      if (!b) return;
+      b.style.display = chatUnread > 0 ? "block" : "none";
+      b.textContent = chatUnread > 9 ? "9+" : String(chatUnread);
+    }
+
+    function openChat() {
+      chatUnread = 0;
+      updateChatBadge();
+      openModal("modal-chat");
+      const list = document.getElementById("chat-list");
+      if (list) list.scrollTop = list.scrollHeight;
+      const input = document.getElementById("chat-input");
+      if (input) setTimeout(() => input.focus(), 50);
+    }
+
+    function sendChat() {
+      const input = document.getElementById("chat-input");
+      const text = cleanChat(input.value);
+      if (!text) return;
+      if (!(online.active && online.started && !online.finished && fbApi)) { showToast("চ্যাট শুধু অনলাইন ম্যাচে চলে"); return; }
+      const now = Date.now();
+      if (now - lastChatAt < 900) { showToast("একটু ধীরে পাঠান"); return; }
+      lastChatAt = now;
+      input.value = "";
+      fbApi.push(roomRef("reacts"), { c: online.myColor, by: online.uid, m: text, ts: now }).catch(() => {
+        showToast("মেসেজ পাঠানো যায়নি — সংযোগ দেখুন");
+      });
+    }
+
+    function receiveChat(r) {
+      if (!online.active || !online.colors.includes(r.c)) return;
+      const text = cleanChat(r.m);
+      if (!text) return;
+      const mine = r.by === online.uid;
+      chatLog.push({ c: r.c, text, mine });
+      if (chatLog.length > 100) { chatLog.shift(); const l = document.getElementById("chat-list"); if (l && l.firstChild) l.removeChild(l.firstChild); }
+      appendChatRow(r.c, text, mine);
+      const open = document.getElementById("modal-chat").classList.contains("open");
+      if (!mine) {
+        AudioEngine.stepHop();
+        if (!open) { chatUnread++; updateChatBadge(); }
+      }
+      if (!open) showReactionBubble(r.c, text.length > 40 ? text.slice(0, 40) + "…" : text);
+    }
+
+    function appendChatRow(col, text, mine) {
+      const list = document.getElementById("chat-list");
+      if (!list) return;
+      const info = onlineInfoFor(col);
+      const row = document.createElement("div");
+      row.style.cssText = "max-width: 82%; padding: 7px 11px; border-radius: 14px; font-size: 13px; line-height: 1.4; word-break: break-word; user-select: text; "
+        + "background: " + (mine ? "rgba(251, 191, 36, 0.2)" : "rgba(0, 0, 0, 0.28)") + "; "
+        + "border: 1px solid " + (mine ? "var(--accent)" : "var(--card-border)") + "; "
+        + (mine ? "align-self: flex-end;" : "align-self: flex-start;");
+      const who = document.createElement("div");
+      who.style.cssText = "font-size: 10.5px; font-weight: 800; margin-bottom: 2px; color: " + (CHAT_COLORS[col] || "var(--accent)") + ";";
+      who.textContent = mine ? "আপনি" : (info.name || capFirst(col));
+      const msg = document.createElement("div");
+      msg.textContent = text;
+      row.appendChild(who);
+      row.appendChild(msg);
+      const stick = list.scrollTop + list.clientHeight >= list.scrollHeight - 40;
+      list.appendChild(row);
+      if (stick || mine) list.scrollTop = list.scrollHeight;
+    }
+
+
+    /* ---------- ভয়েস চ্যাট (WebRTC, সিগন্যালিং Firebase দিয়ে) ---------- */
+    // শুধু STUN আছে। কিছু মোবাইল নেটওয়ার্কে সংযোগ না হলে এখানে নিজের TURN সার্ভার যোগ করুন:
+    // { urls: "turn:your.server:3478", username: "...", credential: "..." }
+    const VOICE_ICE = { iceServers: [
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun1.l.google.com:19302" }
+    ] };
+    const voice = { on: false, muted: false, starting: false, stream: null, pcs: {}, queued: {}, unsubs: [], presence: {} };
+
+    function sigRef(uid) { return fbApi.ref(fbApi.db, "rooms/" + online.code + "/signals/" + uid); }
+    function sendSignal(to, payload) {
+      fbApi.push(sigRef(to), Object.assign({ from: online.uid }, payload)).catch(() => {});
+    }
+
+    function updateVoiceUI() {
+      const b = document.getElementById("btn-voice");
+      const m = document.getElementById("btn-mute");
+      if (b) {
+        b.textContent = voice.on ? "🎤" : "🎙️";
+        b.style.borderColor = voice.on ? "#34d399" : "";
+        b.style.boxShadow = voice.on ? "0 0 8px rgba(52, 211, 153, 0.7)" : "";
+      }
+      if (m) {
+        m.style.display = voice.on ? "" : "none";
+        m.textContent = voice.muted ? "🔇" : "🔊";
+      }
+    }
+
+    async function toggleVoice() {
+      if (voice.on) { stopVoice(true); return; }
+      if (voice.starting) return;
+      if (!(online.active && online.started && !online.finished && fbApi)) { showToast("ভয়েস শুধু অনলাইন ম্যাচে চলে"); return; }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.RTCPeerConnection) {
+        showToast("এই ব্রাউজারে ভয়েস চলে না (https লিংকে খুলুন)");
+        return;
+      }
+      voice.starting = true;
+      try {
+        voice.stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false
+        });
+      } catch (err) {
+        voice.starting = false;
+        showToast("মাইক্রোফোনের অনুমতি দিন");
+        return;
+      }
+      voice.starting = false;
+      if (!online.active || online.finished) { voice.stream.getTracks().forEach((t) => t.stop()); voice.stream = null; return; }
+      voice.on = true;
+      voice.muted = false;
+      try {
+        await fbApi.remove(sigRef(online.uid));
+        const myRef = roomRef("voice/" + online.uid);
+        fbApi.onDisconnect(myRef).remove();
+        await fbApi.set(myRef, true);
+        voice.unsubs.push(fbApi.onValue(roomRef("voice"), (snap) => { voice.presence = snap.val() || {}; syncVoicePeers(); }));
+        voice.unsubs.push(fbApi.onChildAdded(sigRef(online.uid), (snap) => {
+          const v = snap.val();
+          fbApi.remove(snap.ref).catch(() => {});
+          if (v) handleSignal(v);
+        }));
+      } catch (err) {
+        console.error(err);
+        showToast("ভয়েস চালু হয়নি — ডাটাবেস রুলসে voice ও signals এর অনুমতি লাগবে");
+        stopVoice(false);
+        return;
+      }
+      updateVoiceUI();
+      showToast("🎤 ভয়েস চালু — অন্যরাও চালু করলে কথা শোনা যাবে");
+    }
+
+    function toggleMute() {
+      if (!voice.on || !voice.stream) return;
+      voice.muted = !voice.muted;
+      voice.stream.getAudioTracks().forEach((t) => { t.enabled = !voice.muted; });
+      updateVoiceUI();
+      showToast(voice.muted ? "🔇 মাইক বন্ধ" : "🔊 মাইক চালু");
+    }
+
+    function syncVoicePeers() {
+      if (!voice.on) return;
+      Object.keys(voice.pcs).forEach((uid) => { if (!voice.presence[uid]) closePeer(uid); });
+      Object.keys(voice.presence).forEach((uid) => {
+        if (uid === online.uid || !voice.presence[uid] || voice.pcs[uid]) return;
+        if (online.uid < uid) callPeer(uid); // ছোট আইডি অফার পাঠায়, অন্যজন অপেক্ষা করে
+      });
+    }
+
+    function makePeer(uid) {
+      const pc = new RTCPeerConnection(VOICE_ICE);
+      voice.pcs[uid] = pc;
+      voice.queued[uid] = [];
+      voice.stream.getTracks().forEach((t) => pc.addTrack(t, voice.stream));
+      pc.onicecandidate = (e) => {
+        if (e.candidate && voice.pcs[uid] === pc) sendSignal(uid, { type: "ice", data: JSON.stringify(e.candidate) });
+      };
+      pc.ontrack = (e) => {
+        let a = document.getElementById("voice-audio-" + uid);
+        if (!a) {
+          a = document.createElement("audio");
+          a.id = "voice-audio-" + uid;
+          a.autoplay = true;
+          a.playsInline = true;
+          document.getElementById("app-shell").appendChild(a);
+        }
+        a.srcObject = e.streams[0];
+        if (a.play) a.play().catch(() => {});
+      };
+      pc.onconnectionstatechange = () => {
+        if (pc.connectionState === "connected" && voice.pcs[uid] === pc) showToast("🎧 ভয়েস যুক্ত হয়েছে");
+        if (pc.connectionState === "failed" && voice.pcs[uid] === pc) {
+          showToast("ভয়েস সংযোগ হয়নি — নেটওয়ার্ক আটকাচ্ছে");
+          closePeer(uid);
+        }
+      };
+      return pc;
+    }
+
+    async function callPeer(uid) {
+      const pc = makePeer(uid);
+      try {
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        sendSignal(uid, { type: "offer", data: JSON.stringify(pc.localDescription) });
+      } catch (err) { console.error(err); closePeer(uid); }
+    }
+
+    async function flushQueued(uid) {
+      const pc = voice.pcs[uid];
+      const list = voice.queued[uid] || [];
+      voice.queued[uid] = [];
+      for (const c of list) { try { await pc.addIceCandidate(c); } catch (e) {} }
+    }
+
+    async function handleSignal(v) {
+      if (!voice.on || !voice.stream || typeof v.from !== "string" || typeof v.type !== "string") return;
+      const uid = v.from;
+      if (!online.players[uid]) return; // শুধু রুমের সদস্যদের সিগন্যাল
+      let data;
+      try { data = JSON.parse(v.data); } catch (e) { return; }
+      try {
+        if (v.type === "offer") {
+          if (voice.pcs[uid]) closePeer(uid);
+          const pc = makePeer(uid);
+          await pc.setRemoteDescription(data);
+          await flushQueued(uid);
+          const ans = await pc.createAnswer();
+          await pc.setLocalDescription(ans);
+          sendSignal(uid, { type: "answer", data: JSON.stringify(pc.localDescription) });
+        } else if (v.type === "answer") {
+          const pc = voice.pcs[uid];
+          if (!pc) return;
+          await pc.setRemoteDescription(data);
+          await flushQueued(uid);
+        } else if (v.type === "ice") {
+          const pc = voice.pcs[uid];
+          if (!pc) return;
+          if (pc.remoteDescription) await pc.addIceCandidate(data);
+          else voice.queued[uid].push(data);
+        }
+      } catch (err) { console.error(err); }
+    }
+
+    function closePeer(uid) {
+      const pc = voice.pcs[uid];
+      delete voice.pcs[uid];
+      delete voice.queued[uid];
+      if (pc) { try { pc.close(); } catch (e) {} }
+      const a = document.getElementById("voice-audio-" + uid);
+      if (a) { a.srcObject = null; a.remove(); }
+    }
+
+    function stopVoice(manual) {
+      const wasOn = voice.on;
+      voice.unsubs.forEach((u) => { try { u(); } catch (e) {} });
+      voice.unsubs = [];
+      Object.keys(voice.pcs).forEach(closePeer);
+      if (voice.stream) { voice.stream.getTracks().forEach((t) => t.stop()); voice.stream = null; }
+      if (wasOn && fbApi && online.code) {
+        try { fbApi.remove(roomRef("voice/" + online.uid)).catch(() => {}); } catch (e) {}
+        try { fbApi.remove(sigRef(online.uid)).catch(() => {}); } catch (e) {}
+      }
+      voice.on = false;
+      voice.muted = false;
+      voice.presence = {};
+      updateVoiceUI();
+      if (manual) showToast("🎙️ ভয়েস বন্ধ");
+    }
+
+    /* ---------- confetti ---------- */
+    function launchConfetti() {
+      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const host = document.getElementById("app-shell");
+      const palette = ["#fde047", "#f43f5e", "#34d399", "#38bdf8", "#f59e0b", "#a78bfa"];
+      for (let i = 0; i < 36; i++) {
+        const p = document.createElement("span");
+        p.className = "confetti-piece";
+        p.style.left = (Math.random() * 100) + "%";
+        p.style.background = palette[i % palette.length];
+        p.style.animationDelay = (Math.random() * 0.8) + "s";
+        p.style.animationDuration = (2.2 + Math.random() * 1.6) + "s";
+        host.appendChild(p);
+        setTimeout(() => p.remove(), 5000);
+      }
+    }
+
+    /* ---------- secret top-up code (hash only; the code itself is not in this file) ---------- */
+    let adminTaps = 0, adminTapTimer = null, adminFails = 0, adminLockUntil = 0;
+
+    function adminTap() {
+      adminTaps++;
+      clearTimeout(adminTapTimer);
+      adminTapTimer = setTimeout(() => { adminTaps = 0; }, 1800);
+      if (adminTaps >= 5) {
+        adminTaps = 0;
+        closeModal("modal-settings");
+        document.getElementById("admin-code-input").value = "";
+        openModal("modal-admin");
+      }
+    }
+
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function submitAdminCode() {
+      const now = Date.now();
+      if (now < adminLockUntil) { showToast("কিছুক্ষণ পরে আবার চেষ্টা করুন"); return; }
+      const input = document.getElementById("admin-code-input");
+      const entered = input.value.trim();
+      input.value = "";
+      if (!window.crypto || !crypto.subtle) { showToast("এই ব্রাউজারে কোড যাচাই করা যাচ্ছে না (https লিংকে খুলুন)"); return; }
+      const h = await sha256Hex(ADMIN_SALT + entered);
+      if (h === ADMIN_HASH) {
+        adminFails = 0;
+        state.coins = Math.max(state.coins, 1000000);
+        state.gems = Math.max(state.gems, 10000);
+        refreshWallet();
+        persist();
+        AudioEngine.victoryFanfare();
+        closeModal("modal-admin");
+        showToast("✅ কয়েন ও জেম ভরে গেছে");
+      } else {
+        adminFails++;
+        if (adminFails >= 5) {
+          adminLockUntil = now + 60000;
+          adminFails = 0;
+          showToast("৫ বার ভুল — ১ মিনিট অপেক্ষা করুন");
+        } else {
+          showToast("ভুল কোড");
+        }
+      }
+    }
+
+    function capFirst(str) {
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    window.onload = function () {
+      loadSaved();
+      runSplashSequence();
+      ["red", "green", "yellow", "blue"].forEach((col) => setDicePips(col, 6));
+    };
+  </script>
+</body>
+</html>
