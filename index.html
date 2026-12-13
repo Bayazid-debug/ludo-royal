@@ -744,10 +744,10 @@
       animation: shieldMovablePulse 0.55s infinite alternate ease-in-out;
     }
 
-    .token-red { --tc: #ef4444; }
-    .token-green { --tc: #10b981; }
-    .token-yellow { --tc: #facc15; }
-    .token-blue { --tc: #3b82f6; }
+    .token-red { --tc: #ef4444; --tc-l: #fca5a5; --tc-d: #991b1b; }
+    .token-green { --tc: #10b981; --tc-l: #6ee7b7; --tc-d: #065f46; }
+    .token-yellow { --tc: #facc15; --tc-l: #fef08a; --tc-d: #a16207; }
+    .token-blue { --tc: #3b82f6; --tc-l: #93c5fd; --tc-d: #1e3a8a; }
 
     .shield-token.token-movable .shield-rim {
       background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 55%, #94a3b8 100%);
@@ -3138,7 +3138,7 @@
     const ADMIN_HASH = "d6df1f9c09fc330e024715f730b4c2b0921b43a80207fb5fe061033371f9e9c5";
 
     Object.assign(state, { photo: "", photoSrc: "", playerName: "প্লেয়ার", avatar: "🦁", dailyDay: "", stats: { played: 0, wins: 0 }, statsOn: { played: 0, wins: 0 }, history: [],
-      tokenShape: "shield", tokenCrest: "mix", tokenRim: "gold", btnStyle: "classic", diceStyle: "classic" });
+      tokenShape: "shield", tokenCrest: "mix", tokenRim: "team", btnStyle: "classic", diceStyle: "classic" });
     let pendingAvatar = "🦁";
 
     function cleanName(v) {
@@ -3198,7 +3198,8 @@
         if (Array.isArray(d.history)) state.history = d.history.filter((h) => h && typeof h === "object").slice(0, 40);
         state.tokenShape = pickKey(TOKEN_SHAPES, d.tokenShape, "shield");
         state.tokenCrest = pickKey(TOKEN_CRESTS, d.tokenCrest, "mix");
-        state.tokenRim = pickKey(TOKEN_RIMS, d.tokenRim, "gold");
+        state.tokenRim = pickKey(TOKEN_RIMS, d.tokenRim, "team");
+        try { if (!localStorage.getItem("ludoRimMig")) { localStorage.setItem("ludoRimMig", "1"); if (d.tokenRim === "gold") state.tokenRim = "team"; } } catch (e) { /* ignore */ }
         state.btnStyle = pickKey(BTN_STYLES, d.btnStyle, "classic");
         state.diceStyle = pickKey(DICE_STYLES, d.diceStyle, "classic");
         document.getElementById("opt-sound-toggle").checked = d.sound !== false;
@@ -3501,6 +3502,7 @@
       leaf:     { name: "পাতা",    clip: "inset(0 round 50% 0 50% 0)" }
     };
     const TOKEN_RIMS = {
+      team:    { name: "ঘরের রং", bg: null, team: true },
       gold:    { name: "সোনালি",  bg: null },
       silver:  { name: "রূপালি",  bg: "linear-gradient(145deg, #f8fafc 0%, #94a3b8 52%, #334155 100%)" },
       copper:  { name: "তামা",    bg: "linear-gradient(145deg, #fdba74 0%, #c2410c 52%, #431407 100%)" },
@@ -3544,6 +3546,7 @@
         const b = TOKEN_RIMS[k].bg;
         if (b) css += '.shield-token[data-rim="' + k + '"]:not(.token-movable) .shield-rim { background: ' + b + '; }\n';
       });
+      css += '.shield-token[data-rim="team"]:not(.token-movable) .shield-rim { background: linear-gradient(145deg, var(--tc-l) 0%, var(--tc) 55%, var(--tc-d) 100%); }\n';
       const el = document.createElement("style");
       el.textContent = css;
       document.head.appendChild(el);
