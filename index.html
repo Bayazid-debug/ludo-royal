@@ -1978,7 +1978,7 @@
         await withTimeout(fbApi.set(fbApi.ref(fbApi.db, "rooms/" + code), {
           createdAt: now, host: online.uid, status: "waiting",
           playerCount: state.playerCount, ruleMode: state.ruleMode, colors, isPublic,
-          players: { [online.uid]: { color: state.userColor, online: true, joinedAt: now, name: cleanName(state.playerName), avatar: state.avatar } }
+          players: { [online.uid]: { color: state.userColor, online: true, joinedAt: now, name: cleanName(state.playerName), avatar: state.avatar, fu: myFu(), gid: state.gid || "" } }
         }), 10000);
 
         if (isPublic) {
@@ -2023,7 +2023,7 @@
             const free = room.colors.find((c) => !taken.includes(c));
             if (!free || Object.keys(cur).length >= room.playerCount) return; // abort: full
             myColor = free;
-            cur[online.uid] = { color: free, online: true, joinedAt: Date.now(), name: cleanName(state.playerName), avatar: state.avatar };
+            cur[online.uid] = { color: free, online: true, joinedAt: Date.now(), name: cleanName(state.playerName), avatar: state.avatar, fu: myFu(), gid: state.gid || "" };
             return cur;
           }
         ), 10000);
@@ -3245,12 +3245,34 @@
         const avEl = document.getElementById("avatar-" + col);
         if (nameEl) nameEl.textContent = (info.name || "প্রতিপক্ষ") + " (" + capFirst(col) + ")";
         if (avEl && info.avatar) avEl.textContent = info.avatar;
+        if (avEl && online.active) {
+          avEl.style.cursor = "pointer";
+          avEl.title = "ফ্রেন্ড অনুরোধ";
+          avEl.onclick = () => askFriend(onlineInfoFor(col).fu, onlineInfoFor(col).name);
+        }
       });
     }
 
     function onlineInfoFor(col) {
       const p = Object.values(online.players || {}).find((x) => x && x.color === col);
-      return { name: cleanName(p && p.name), avatar: (p && AVATARS.includes(p.avatar)) ? p.avatar : null };
+      return { name: cleanName(p && p.name), avatar: (p && AVATARS.includes(p.avatar)) ? p.avatar : null,
+               fu: (p && typeof p.fu === "string") ? p.fu : "" };
+    }
+
+    // নিজের Firebase আইডি (লগইন থাকলে), রুমে অন্যদের ফ্রেন্ড অনুরোধ পাঠানোর জন্য
+    function myFu() { return (cloud.user && cloud.user.uid) ? cloud.user.uid : ""; }
+
+    function oppList() {
+      return Object.entries(online.players || {}).filter(([id, q]) => id !== online.uid && q)
+        .map(([, q]) => ({ n: cleanName(q.name) || "প্লেয়ার", fu: typeof q.fu === "string" ? q.fu : "" })).slice(0, 3);
+    }
+
+    function askFriend(fu, name) {
+      if (!soc.active) { showToast("ফ্রেন্ড অনুরোধ পাঠাতে আগে Google/Facebook লগইন করুন"); return; }
+      if (!fu) { showToast("এই প্লেয়ার লগইন করা নেই — ফ্রেন্ড করা যাবে না"); return; }
+      if (fu === myUid()) return;
+      if (soc.friends[fu]) { showToast("ইতিমধ্যে আপনারা ফ্রেন্ড"); return; }
+      if (window.confirm((name || "এই প্লেয়ারকে") + " কে ফ্রেন্ড অনুরোধ পাঠাবেন?")) sendFriendRequest(fu);
     }
 
     /* ---------- profile ---------- */
@@ -3426,7 +3448,7 @@
       }
       state.history.unshift({
         ts: Date.now(), kind, mode: state.mode, rule: state.ruleMode, n: match.activeColors.length,
-        winner: "—", res: counted ? "quit" : "na"
+        winner: "—", res: counted ? "quit" : "na", opp: online.active ? oppList() : undefined
       });
       state.history = state.history.slice(0, 40);
       persist();
@@ -3444,7 +3466,7 @@
       }
       state.history.unshift({
         ts: Date.now(), kind, mode: state.mode, rule: state.ruleMode, n: match.activeColors.length,
-        winner: playerLabel(winnerCol), res: counted ? (humanWon ? "win" : "loss") : "na"
+        winner: playerLabel(winnerCol), res: counted ? (humanWon ? "win" : "loss") : "na", opp: online.active ? oppList() : undefined
       });
       state.history = state.history.slice(0, 40);
     }
@@ -3488,6 +3510,23 @@
         t2.textContent = when.toLocaleDateString() + " " + when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " • বিজয়ী: " + String(h.winner || "");
         left.appendChild(t1);
         left.appendChild(t2);
+        if (Array.isArray(h.opp) && h.opp.length) {
+          const t3 = document.createElement("div");
+          t3.style.cssText = "font-size: 11px; margin-top: 3px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center;";
+          t3.appendChild(document.createTextNode("সাথে:"));
+          h.opp.forEach((o) => {
+            if (!o || typeof o !== "object") return;
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "btn-secondary-card";
+            chip.style.cssText = "padding: 2px 7px; font-size: 11px;";
+            const isFr = o.fu && typeof soc !== "undefined" && soc.friends && soc.friends[o.fu];
+            chip.textContent = String(o.n || "প্লেয়ার").slice(0, 12) + (o.fu && !isFr ? " ➕" : isFr ? " ✔" : "");
+            if (o.fu && !isFr) chip.onclick = () => askFriend(o.fu, String(o.n || ""));
+            t3.appendChild(chip);
+          });
+          left.appendChild(t3);
+        }
         const badge = document.createElement("span");
         badge.style.fontWeight = "900";
         badge.textContent = h.res === "win" ? "✅ জয়" : h.res === "loss" ? "❌ হার" : h.res === "quit" ? "🚪 অসমাপ্ত" : "•";
