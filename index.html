@@ -4507,7 +4507,7 @@
       if (stick || mine) list.scrollTop = list.scrollHeight;
     }
 
-    function openChat(fid) {
+    function openDmChat(fid) {
       const me = myUid();
       stopChatListener();
       soc.chatWith = fid;
@@ -4729,7 +4729,7 @@
         t.appendChild(dom("div", "font-weight: 800; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;", p.name || "প্লেয়ার"));
         t.appendChild(dom("div", "font-size: 10.5px; font-weight: 700; color: " + (on ? "#34d399" : "var(--text-muted)") + ";", on ? "🟢 অনলাইন" : "⚪ অফলাইন"));
         r.appendChild(t);
-        r.appendChild(btn("💬", "padding: 8px 10px; font-size: 14px;", () => openChat(fid)));
+        r.appendChild(btn("💬", "padding: 8px 10px; font-size: 14px;", () => openDmChat(fid)));
         r.appendChild(btn("🎮", "padding: 8px 10px; font-size: 14px;", () => inviteFriend(fid)));
         r.appendChild(btn("✕", "padding: 8px 9px; font-size: 12px;", () => removeFriend(fid)));
         body.appendChild(r);
@@ -4748,7 +4748,7 @@
         const unread = isUnread(fid);
         const r = dom("div", "padding: 8px 10px; display: flex; align-items: center; gap: 10px; cursor: pointer;");
         r.className = "glass-card";
-        r.onclick = () => openChat(fid);
+        r.onclick = () => openDmChat(fid);
         r.appendChild(socAvatar(p, 40));
         const t = dom("div", "flex: 1; min-width: 0;");
         t.appendChild(dom("div", "font-weight: 800; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;", p.name || "প্লেয়ার"));
