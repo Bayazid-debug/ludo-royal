@@ -375,6 +375,11 @@
       gap: 8px;
     }
 
+    #board-frame.flip #ludo-grid { transform: rotate(180deg); }
+    #board-frame.flip .shield-crest, #board-frame.flip .safe-star::before { transform: rotate(180deg); }
+    .pods-rev > .player-pod:nth-child(1) { order: 2; }
+    .pods-rev > .player-pod:nth-child(2) { order: 1; }
+
     .player-pod {
       padding: 6px 8px;
       border-radius: 15px;
@@ -2559,6 +2564,10 @@
       if (!top || !bottom || !frame || !frame.parentNode) return;
       const mine = online.active ? online.myColor : (state.mode === "Vs Computer" ? state.userColor : null);
       const mineOnTop = mine === "red" || mine === "green";
+      // বোর্ড ১৮০° ঘুরিয়ে নিজের ঘর নিচে আনি, তাই পডও ঘরের পাশেই থাকে
+      frame.classList.toggle("flip", mineOnTop);
+      top.classList.toggle("pods-rev", mineOnTop);
+      bottom.classList.toggle("pods-rev", mineOnTop);
       if (mineOnTop) {
         frame.parentNode.insertBefore(bottom, frame);
         frame.parentNode.insertBefore(top, frame.nextSibling);
