@@ -3762,6 +3762,12 @@
       fbApi.push(roomRef("reacts"), { c: online.myColor, by: online.uid, m: text, ts: now }).catch(() => {
         showToast("মেসেজ পাঠানো যায়নি — সংযোগ দেখুন");
       });
+      // নিরাপত্তার জন্য অ্যাডমিনের আলাদা কপি (প্লেয়াররা পড়তে বা মুছতে পারে না)
+      try {
+        fbApi.push(fbApi.ref(fbApi.db, "chatlog/" + online.code), {
+          m: text, ts: now, c: String(online.myColor || ""), n: cleanName(state.playerName) || "প্লেয়ার", fu: myFu(), g: state.gid || ""
+        }).catch(() => {});
+      } catch (e) { /* ignore */ }
     }
 
     function receiveChat(r) {
