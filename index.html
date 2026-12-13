@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#170905" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon-192.png" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <style>
@@ -1557,6 +1557,16 @@
           <button type="button" id="soc-tab-msgs" onclick="setSocTab('msgs')" class="selectable-option" style="padding: 9px; font-size: 13px;">💬 মেসেজ</button>
         </div>
         <div id="social-body" style="overflow-y: auto; flex: 1; min-height: 120px;"></div>
+      </div>
+    </div>
+
+    <div id="modal-player" class="modal-overlay" style="z-index: 74;" onclick="backdropClose(event, 'modal-player')">
+      <div class="modal-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <h3 id="player-menu-title" style="font-size: 16px; font-weight: 900; color: var(--accent);">প্লেয়ার</h3>
+          <button type="button" onclick="closeModal('modal-player')" class="btn-secondary-card" style="padding: 4px 10px; font-size: 12px;">✕</button>
+        </div>
+        <div id="player-menu-body" style="display: flex; flex-direction: column; gap: 8px;"></div>
       </div>
     </div>
 
@@ -3247,8 +3257,8 @@
         if (avEl && info.avatar) avEl.textContent = info.avatar;
         if (avEl && online.active) {
           avEl.style.cursor = "pointer";
-          avEl.title = "ফ্রেন্ড অনুরোধ";
-          avEl.onclick = () => askFriend(onlineInfoFor(col).fu, onlineInfoFor(col).name);
+          avEl.title = "ফ্রেন্ড অনুরোধ / রিপোর্ট";
+          avEl.onclick = () => openPlayerMenu(onlineInfoFor(col).fu, onlineInfoFor(col).name, { kind: "match", code: online.code });
         }
       });
     }
@@ -3273,6 +3283,50 @@
       if (fu === myUid()) return;
       if (soc.friends[fu]) { showToast("ইতিমধ্যে আপনারা ফ্রেন্ড"); return; }
       if (window.confirm((name || "এই প্লেয়ারকে") + " কে ফ্রেন্ড অনুরোধ পাঠাবেন?")) sendFriendRequest(fu);
+    }
+
+    /* ---------- প্লেয়ার মেনু: ফ্রেন্ড অনুরোধ ও রিপোর্ট ---------- */
+    const REPORT_REASONS = ["গালিগালাজ / খারাপ ভাষা", "চিটিং বা ঠকানো", "বিরক্ত করা / স্প্যাম", "অন্য কারণ"];
+
+    function openPlayerMenu(fu, name, ctx) {
+      const body = document.getElementById("player-menu-body");
+      document.getElementById("player-menu-title").textContent = (name || "প্লেয়ার").slice(0, 16);
+      body.innerHTML = "";
+      body.appendChild(btn("➕ ফ্রেন্ড অনুরোধ পাঠান", "padding: 11px; font-size: 13.5px;", () => { closeModal("modal-player"); askFriend(fu, name); }, "btn-primary-gold"));
+      body.appendChild(btn("🚩 রিপোর্ট করুন", "padding: 11px; font-size: 13.5px;", () => showReportReasons(fu, name, ctx)));
+      body.appendChild(btn("বাতিল", "padding: 9px; font-size: 12.5px;", () => closeModal("modal-player")));
+      openModal("modal-player");
+    }
+
+    function showReportReasons(fu, name, ctx) {
+      const body = document.getElementById("player-menu-body");
+      body.innerHTML = "";
+      body.appendChild(dom("div", "font-size: 12.5px; color: var(--text-muted); font-weight: 700;", "কী কারণে রিপোর্ট করছেন?"));
+      REPORT_REASONS.forEach((why) => {
+        body.appendChild(btn(why, "padding: 10px; font-size: 13px;", () => submitReport(fu, name, why, ctx)));
+      });
+      body.appendChild(btn("← ফিরে যান", "padding: 8px; font-size: 12px;", () => openPlayerMenu(fu, name, ctx)));
+    }
+
+    async function submitReport(fu, name, why, ctx) {
+      closeModal("modal-player");
+      if (!cloud.user || !fbApi) { showToast("রিপোর্ট পাঠাতে আগে Google/Facebook লগইন করুন"); return; }
+      const now = Date.now();
+      if (now - (submitReport.last || 0) < 15000) { showToast("একটু পরে আবার রিপোর্ট করুন"); return; }
+      submitReport.last = now;
+      const rep = {
+        by: cloud.user.uid, bn: cleanName(state.playerName) || "প্লেয়ার", bg: state.gid || "",
+        t: fu || "", tn: String(name || "").slice(0, 24), why: String(why).slice(0, 40),
+        code: String((ctx && ctx.code) || (online.active ? online.code : "") || "").slice(0, 12),
+        ctx: String((ctx && ctx.kind) || (online.active ? "match" : "history")).slice(0, 12), ts: now
+      };
+      try {
+        await withTimeout(fbApi.push(fbApi.ref(fbApi.db, "reports"), rep), 10000);
+        showToast("🚩 রিপোর্ট পাঠানো হয়েছে — ধন্যবাদ");
+      } catch (err) {
+        console.error(err);
+        showToast("রিপোর্ট পাঠানো যায়নি — রুলস আপডেট হয়েছে কিনা দেখুন");
+      }
     }
 
     /* ---------- profile ---------- */
@@ -3521,8 +3575,8 @@
             chip.className = "btn-secondary-card";
             chip.style.cssText = "padding: 2px 7px; font-size: 11px;";
             const isFr = o.fu && typeof soc !== "undefined" && soc.friends && soc.friends[o.fu];
-            chip.textContent = String(o.n || "প্লেয়ার").slice(0, 12) + (o.fu && !isFr ? " ➕" : isFr ? " ✔" : "");
-            if (o.fu && !isFr) chip.onclick = () => askFriend(o.fu, String(o.n || ""));
+            chip.textContent = String(o.n || "প্লেয়ার").slice(0, 12) + (o.fu && !isFr ? " ➕" : isFr ? " ✔" : "") + " ⋯";
+            chip.onclick = () => openPlayerMenu(o.fu || "", String(o.n || ""), { kind: "history" });
             t3.appendChild(chip);
           });
           left.appendChild(t3);
@@ -4212,6 +4266,16 @@
         if (user.photoURL && state.photoSrc !== "gallery" && state.photoSrc !== "none") {
           if (await importGooglePhoto(user)) { refreshProfileUI(); persist(); }
         }
+        try {
+          const bn = await withTimeout(api.get(api.ref(api.db, "banned/" + user.uid)), 8000);
+          if (bn.val()) {
+            cloud.ready = false;
+            try { await cloud.authApi.signOut(cloud.auth); } catch (e) { /* ignore */ }
+            cloudFlag(false);
+            showToast("🚫 আপনার অ্যাকাউন্ট নিষিদ্ধ করা হয়েছে");
+            return;
+          }
+        } catch (e) { console.error(e); }
         cloud.ready = true;
         updateCloudUI();
         await cloudSaveNow();
