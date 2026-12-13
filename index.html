@@ -1457,6 +1457,7 @@
         <div class="glass-card" style="padding: 10px 12px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px;">
           <div id="cloud-status" style="font-size: 11.5px; color: var(--text-muted); font-weight: 700; word-break: break-word;"></div>
           <button type="button" id="btn-cloud" onclick="cloudButton()" class="btn-primary-gold" style="padding: 10px; font-size: 13px;">🔐 Google দিয়ে লগইন</button>
+          <button type="button" id="btn-fb" onclick="fbButton()" style="padding: 10px; font-size: 13px; border-radius: 14px; border: 1px solid #1877f2; background: #1877f2; color: #fff; font-weight: 800; cursor: pointer;">📘 Facebook দিয়ে লগইন</button>
         </div>
         <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 14px;">
           <div id="profile-photo" style="width: 80px; height: 80px; border-radius: 24px; display: flex; align-items: center; justify-content: center; font-size: 42px; flex-shrink: 0; border: 2px solid var(--accent); overflow: hidden;"></div>
@@ -3979,14 +3980,20 @@
       return cloud.initPromise;
     }
 
-    async function cloudSignIn() {
+    async function cloudSignIn(kind) {
       if (cloud.busy) return;
       cloud.busy = true;
       updateCloudUI();
       try {
         await withTimeout(initCloudAuth(), 15000);
-        const provider = new cloud.authApi.GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: "select_account" });
+        let provider;
+        if (kind === "facebook") {
+          provider = new cloud.authApi.FacebookAuthProvider();
+          provider.addScope("email");
+        } else {
+          provider = new cloud.authApi.GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: "select_account" });
+        }
         try {
           await cloud.authApi.signInWithPopup(cloud.auth, provider);
         } catch (err) {
@@ -4003,7 +4010,8 @@
         const code = err && err.code;
         if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") showToast("লগইন বাতিল হয়েছে");
         else if (code === "auth/unauthorized-domain") showToast("এই ডোমেইন Firebase এ অনুমোদিত নয়");
-        else if (code === "auth/operation-not-allowed") showToast("Firebase এ Google সাইন-ইন চালু করুন");
+        else if (code === "auth/operation-not-allowed") showToast("Firebase এ " + (kind === "facebook" ? "Facebook" : "Google") + " সাইন-ইন চালু করুন");
+        else if (code === "auth/account-exists-with-different-credential") showToast("এই ইমেইলে আগে অন্য উপায়ে (Google) লগইন করা — সেটা দিয়ে ঢুকুন");
         else showToast("লগইন হয়নি — নেট দেখে আবার চেষ্টা করুন");
         console.error(err);
       }
@@ -4021,8 +4029,10 @@
     }
 
     function cloudButton() {
-      if (cloud.user) cloudSignOut(); else cloudSignIn();
+      if (cloud.user) cloudSignOut(); else cloudSignIn("google");
     }
+
+    function fbButton() { if (!cloud.user) cloudSignIn("facebook"); }
 
     function updateCloudUI() {
       const st = document.getElementById("cloud-status");
@@ -4031,7 +4041,7 @@
       if (tag) tag.textContent = !navigator.onLine ? "📴 অফলাইন" : (cloud.user ? "☁️ ক্লাউডে সেভ" : "🏆 গ্র্যান্ডমাস্টার");
       if (!st || !btn) return;
       if (cloud.user) {
-        st.textContent = "☁️ লগইন করা: " + (cloud.user.email || cloud.user.displayName || "Google") + (cloud.ready ? "" : " (সিঙ্ক হচ্ছে...)");
+        st.textContent = "☁️ লগইন করা: " + (cloud.user.email || cloud.user.displayName || "অ্যাকাউন্ট") + (cloud.ready ? "" : " (সিঙ্ক হচ্ছে...)");
         btn.textContent = "লগআউট";
         btn.className = "btn-secondary-card";
       } else {
@@ -4040,6 +4050,8 @@
         btn.className = "btn-primary-gold";
       }
       btn.disabled = cloud.busy;
+      const fb = document.getElementById("btn-fb");
+      if (fb) { fb.style.display = cloud.user ? "none" : ""; fb.disabled = cloud.busy; }
       try { renderProfilePreview(); } catch (e) { /* ignore */ }
     }
 
@@ -4635,7 +4647,7 @@
       if (!cloud.user) {
         const c = dom("div", "padding: 18px 14px; text-align: center; display: flex; flex-direction: column; gap: 12px;");
         c.className = "glass-card";
-        c.appendChild(dom("div", "font-size: 13px; line-height: 1.5; color: var(--text-muted); font-weight: 700;", "ফ্রেন্ড যোগ করা, মেসেজ পাঠানো আর একসাথে খেলার জন্য আগে Google দিয়ে লগইন করুন।"));
+        c.appendChild(dom("div", "font-size: 13px; line-height: 1.5; color: var(--text-muted); font-weight: 700;", "ফ্রেন্ড যোগ করা, মেসেজ পাঠানো আর একসাথে খেলার জন্য আগে Google বা Facebook দিয়ে লগইন করুন।"));
         c.appendChild(btn("🔐 Google দিয়ে লগইন", "padding: 12px; font-size: 14px;", () => { cloudSignIn(); }, "btn-primary-gold"));
         body.appendChild(c);
         return;
