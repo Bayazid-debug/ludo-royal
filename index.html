@@ -744,18 +744,14 @@
       animation: shieldMovablePulse 0.55s infinite alternate ease-in-out;
     }
 
+    .token-red { --tc: #ef4444; }
+    .token-green { --tc: #10b981; }
+    .token-yellow { --tc: #facc15; }
+    .token-blue { --tc: #3b82f6; }
+
     .shield-token.token-movable .shield-rim {
-      background: linear-gradient(145deg, #ffffff 0%, #fde047 50%, #f97316 100%);
-      filter: drop-shadow(0 0 4px #fde047) drop-shadow(0 0 6px rgba(250, 204, 21, 0.85));
-    }
-
-    .shield-token.token-movable .shield-crest {
-      color: #fef08a;
-    }
-
-    .token-yellow.token-movable .shield-crest {
-      color: #ffffff;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+      background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 55%, #94a3b8 100%);
+      filter: drop-shadow(0 0 3px #ffffff) drop-shadow(0 0 7px var(--tc, #fde047));
     }
 
     @keyframes shieldMovablePulse {
@@ -996,6 +992,7 @@
             <div id="home-name" style="font-weight: 800; font-size: 14px;">RoyalShield</div>
             <div id="home-rank" style="font-size: 11px; color: var(--accent); font-weight: 700;">🏆 গ্র্যান্ডমাস্টার</div>
           </div>
+          <button type="button" id="btn-social" onclick="openSocial()" aria-label="মেসেজ" style="position: relative; width: 28px; height: 28px; padding: 0; border-radius: 9px; border: 1px solid rgba(251,191,36,0.45); background: rgba(0,0,0,0.3); color: inherit; font-size: 14px; line-height: 1; cursor: pointer; flex-shrink: 0;">✉️<span id="social-badge" style="display: none; position: absolute; top: -5px; right: -5px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: #ef4444; color: #fff; font-size: 9px; font-weight: 900; line-height: 15px; text-align: center;"></span></button>
         </div>
 
         <div style="display: flex; align-items: center; gap: 6px;">
@@ -1466,6 +1463,13 @@
           </div>
         </div>
         <input type="file" id="photo-input" accept="image/*" style="display: none;" onchange="onPhotoPicked(this)" />
+        <div id="profile-gid-row" class="glass-card" style="display: none; padding: 10px 12px; margin-bottom: 12px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <div style="font-size: 12px; color: var(--text-muted); font-weight: 700;">🆔 আপনার গেম আইডি<div id="profile-gid" style="font-size: 18px; letter-spacing: 2px; font-weight: 900; color: var(--accent);">...</div></div>
+            <button type="button" onclick="copyGid()" class="btn-secondary-card" style="padding: 7px 10px; font-size: 12px;">📋 কপি</button>
+          </div>
+          <label style="display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--text-muted);"><input type="checkbox" id="opt-find-email" checked onchange="toggleFindByEmail(this.checked)" /> আমার Gmail দিয়ে বন্ধুরা আমাকে খুঁজতে পারবে</label>
+        </div>
         <label style="font-size: 12px; color: var(--text-muted); font-weight: 700;">আপনার নাম (সর্বোচ্চ ১২ অক্ষর)</label>
         <input type="text" id="profile-name-input" maxlength="12" autocomplete="off" spellcheck="false"
                style="width: 100%; margin: 6px 0 14px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--card-border); background: rgba(0,0,0,0.25); color: inherit; font: inherit; font-size: 14px;" />
@@ -1536,6 +1540,20 @@
       </div>
     </div>
 
+    <div id="modal-social" class="modal-overlay" style="z-index: 72;" onclick="backdropClose(event, 'modal-social')">
+      <div class="modal-box" style="max-height: 86vh; display: flex; flex-direction: column;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <h3 style="font-size: 17px; font-weight: 900; color: var(--accent);">💌 মেসেজ</h3>
+          <button type="button" onclick="closeModal('modal-social')" class="btn-secondary-card" style="padding: 4px 10px; font-size: 12px;">✕</button>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px;">
+          <button type="button" id="soc-tab-friends" onclick="setSocTab('friends')" class="selectable-option active-choice" style="padding: 9px; font-size: 13px;">👥 ফ্রেন্ড</button>
+          <button type="button" id="soc-tab-msgs" onclick="setSocTab('msgs')" class="selectable-option" style="padding: 9px; font-size: 13px;">💬 মেসেজ</button>
+        </div>
+        <div id="social-body" style="overflow-y: auto; flex: 1; min-height: 120px;"></div>
+      </div>
+    </div>
+
     <div id="modal-waiting" class="modal-overlay">
       <div class="modal-box" style="text-align: center;">
         <div style="font-size: 32px; margin-bottom: 6px;">⏳</div>
@@ -1544,6 +1562,7 @@
         <p id="waiting-count" style="font-size: 12px; color: var(--text-muted); margin: 4px 0 14px;">১/২ প্লেয়ার যুক্ত হয়েছে</p>
         <div style="display: flex; flex-direction: column; gap: 9px;">
           <button type="button" id="btn-waiting-copy" onclick="copyRoomCode()" class="btn-primary-gold" style="padding: 12px; font-size: 13.5px;">📋 কোড কপি করুন</button>
+          <button type="button" onclick="openSocial('friends')" class="btn-secondary-card" style="padding: 12px; font-size: 13.5px;">👥 ফ্রেন্ডকে ডাকুন</button>
           <button type="button" onclick="cancelWaiting()" style="padding: 12px; font-size: 13.5px; border-radius: 14px; border: 1px solid #f43f5e; background: rgba(244, 63, 94, 0.2); color: #fda4af; font-weight: 800; cursor: pointer;">বাতিল করুন</button>
         </div>
       </div>
@@ -1669,6 +1688,7 @@
       mode: "Pass & Play",
       ruleMode: "Classic",
       playerCount: 2,
+      gid: "", findByEmail: true,
       userColor: "red",
       roomCode: "ROYAL842"
     };
@@ -3136,7 +3156,7 @@
           coins: state.coins, gems: state.gems, dailyDay: state.dailyDay, theme: state.themeKey,
           sound: document.getElementById("opt-sound-toggle").checked,
           vibe: document.getElementById("opt-vibe-toggle").checked,
-          name: state.playerName, avatar: state.avatar, photo: state.photo, photoSrc: state.photoSrc, stats: state.stats, statsOn: state.statsOn, history: state.history,
+          name: state.playerName, avatar: state.avatar, photo: state.photo, photoSrc: state.photoSrc, gid: state.gid, findByEmail: state.findByEmail, stats: state.stats, statsOn: state.statsOn, history: state.history,
           tokenShape: state.tokenShape, tokenCrest: state.tokenCrest, tokenRim: state.tokenRim,
           btnStyle: state.btnStyle, diceStyle: state.diceStyle
         }));
@@ -3167,6 +3187,8 @@
         if (AVATARS.includes(d.avatar)) state.avatar = d.avatar;
         if (validPhoto(d.photo)) state.photo = d.photo;
         if (["google", "gallery", "none"].includes(d.photoSrc)) state.photoSrc = d.photoSrc;
+        if (typeof d.gid === "string" && /^\d{7}$/.test(d.gid)) state.gid = d.gid;
+        if (d.findByEmail === false) state.findByEmail = false;
         if (d.stats && Number.isFinite(d.stats.played) && Number.isFinite(d.stats.wins)) {
           state.stats = { played: d.stats.played, wins: d.stats.wins };
         }
@@ -3234,6 +3256,12 @@
       const r = document.getElementById("btn-remove-photo");
       if (g) g.style.display = (cloud.user && cloud.user.photoURL) ? "" : "none";
       if (r) r.style.display = state.photo ? "" : "none";
+      const gr = document.getElementById("profile-gid-row");
+      if (gr) {
+        gr.style.display = (cloud.user && state.gid) ? "" : "none";
+        document.getElementById("profile-gid").textContent = state.gid || "";
+        document.getElementById("opt-find-email").checked = state.findByEmail !== false;
+      }
     }
 
     function saveProfile() {
@@ -3972,6 +4000,7 @@
     }
 
     async function cloudSignOut() {
+      try { await stopSocial(true); } catch (e) { console.error(e); }
       try {
         if (cloud.auth) await cloud.authApi.signOut(cloud.auth);
       } catch (e) { console.error(e); }
@@ -3999,11 +4028,12 @@
         btn.className = "btn-primary-gold";
       }
       btn.disabled = cloud.busy;
+      try { renderProfilePreview(); } catch (e) { /* ignore */ }
     }
 
     function cloudPayload() {
       const data = {
-        name: state.playerName, avatar: state.avatar, photo: state.photo || undefined, photoSrc: state.photoSrc || undefined,
+        name: state.playerName, avatar: state.avatar, photo: state.photo || undefined, photoSrc: state.photoSrc || undefined, gid: state.gid || undefined, findByEmail: state.findByEmail !== false,
         coins: state.coins, gems: state.gems, dailyDay: state.dailyDay || "",
         theme: state.themeKey, stats: state.stats, statsOn: state.statsOn, history: state.history,
         tokenShape: state.tokenShape, tokenCrest: state.tokenCrest, tokenRim: state.tokenRim,
@@ -4054,6 +4084,7 @@
       if (!cloud.user || !cloud.ready) return;
       clearTimeout(cloud.saveTimer);
       cloud.saveTimer = setTimeout(cloudSaveNow, 2000);
+      try { if (soc.active) publishProfile(false); } catch (e) { /* ignore */ }
     }
 
     document.addEventListener("visibilitychange", () => {
@@ -4070,6 +4101,8 @@
       if (AVATARS.includes(d.avatar)) state.avatar = d.avatar;
       if (["google", "gallery", "none"].includes(d.photoSrc)) state.photoSrc = d.photoSrc;
       if (validPhoto(d.photo)) state.photo = d.photo; else if (d.photoSrc === "none") state.photo = "";
+      state.gid = (typeof d.gid === "string" && /^\d{7}$/.test(d.gid)) ? d.gid : "";
+      state.findByEmail = d.findByEmail !== false;
       if (d.stats && Number.isFinite(d.stats.played) && Number.isFinite(d.stats.wins)) state.stats = { played: d.stats.played, wins: d.stats.wins };
       if (d.statsOn && Number.isFinite(d.statsOn.played) && Number.isFinite(d.statsOn.wins)) state.statsOn = { played: d.statsOn.played, wins: d.statsOn.wins };
       const hist = Array.isArray(d.history) ? d.history : (d.history && typeof d.history === "object" ? Object.values(d.history) : []);
@@ -4088,6 +4121,7 @@
     }
 
     async function onCloudUser(user) {
+      try { stopSocial(false); } catch (e) { console.error(e); }
       cloud.user = user || null;
       cloud.ready = false;
       updateCloudUI();
@@ -4101,6 +4135,7 @@
           persist();
           showToast("☁️ ক্লাউড থেকে আপনার ডাটা এসেছে");
         } else {
+          state.gid = "";
           if (state.playerName === "প্লেয়ার" && user.displayName) state.playerName = cleanName(user.displayName) || state.playerName;
           refreshProfileUI();
           showToast("✅ লগইন হয়েছে — ডাটা ক্লাউডে সেভ হচ্ছে");
@@ -4111,6 +4146,7 @@
         cloud.ready = true;
         updateCloudUI();
         await cloudSaveNow();
+        startSocial().catch((e) => console.error(e));
       } catch (err) {
         console.error(err);
         cloud.ready = false;
@@ -4182,6 +4218,524 @@
         list.appendChild(row);
       });
     }
+
+    /* ---------- social ---------- */
+
+    /* ---------- ফ্রেন্ড, মেসেজ ও গেম আইডি ---------- */
+    const soc = {
+      friends: {}, profiles: {}, presence: {}, requests: {}, inbox: {}, unsubs: [], presUnsubs: {}, lastRead: {},
+      chatWith: null, chatToken: null, chatUnsub: null, tab: "friends", addMode: "gid", seenInvites: {}, active: false, sig: ""
+    };
+    const profPending = {};
+
+    function dom(tag, css, text) {
+      const e = document.createElement(tag);
+      if (css) e.style.cssText = css;
+      if (text != null) e.textContent = text;
+      return e;
+    }
+    function btn(label, css, onclick, cls) {
+      const b = dom("button", css, label);
+      b.type = "button";
+      b.className = cls || "btn-secondary-card";
+      b.onclick = onclick;
+      return b;
+    }
+    function socOpen() { const m = document.getElementById("modal-social"); return !!(m && m.classList.contains("open")); }
+    function myUid() { return cloud.user ? cloud.user.uid : null; }
+    function readKey() { return "ludoRoyal.read.v1." + myUid(); }
+    function loadRead() { try { soc.lastRead = JSON.parse(localStorage.getItem(readKey()) || "{}") || {}; } catch (e) { soc.lastRead = {}; } }
+    function markRead(fid) {
+      soc.lastRead[fid] = Date.now();
+      try { localStorage.setItem(readKey(), JSON.stringify(soc.lastRead)); } catch (e) {}
+      updateSocialBadge();
+    }
+    function isUnread(fid) {
+      const v = soc.inbox[fid];
+      return !!(v && v.from !== myUid() && v.ts > (soc.lastRead[fid] || 0) && soc.friends[fid]);
+    }
+    function updateSocialBadge() {
+      const b = document.getElementById("social-badge");
+      if (!b) return;
+      const n = Object.keys(soc.requests).length + Object.keys(soc.inbox).filter(isUnread).length;
+      b.style.display = n > 0 ? "block" : "none";
+      b.textContent = n > 9 ? "9+" : String(n);
+    }
+
+    /* ----- গেম আইডি ----- */
+    async function ensureGameId() {
+      if (/^\d{7}$/.test(state.gid)) return state.gid;
+      const uid = cloud.user.uid;
+      for (let i = 0; i < 8; i++) {
+        const gid = String(Math.floor(1000000 + Math.random() * 9000000));
+        const r = await withTimeout(fbApi.runTransaction(fbApi.ref(fbApi.db, "gameIds/" + gid), (cur) => (cur === null ? uid : undefined)), 12000);
+        if (r.committed && r.snapshot.val() === uid) { state.gid = gid; persist(); return gid; }
+      }
+      throw new Error("game id");
+    }
+
+    async function publishProfile(force) {
+      if (!cloud.user || !fbApi || !/^\d{7}$/.test(state.gid)) return;
+      const uid = cloud.user.uid;
+      const photoOk = validPhoto(state.photo) && state.photo.length <= 6000 && !cloud.profNoPhoto;
+      const sig = [state.gid, state.playerName, state.avatar, photoOk ? state.photo.length + state.photo.slice(-24) : "", state.findByEmail !== false, cloud.user.email || ""].join("|");
+      if (!force && sig === soc.sig) return;
+      const prof = { gid: state.gid, name: state.playerName, avatar: state.avatar, ts: Date.now() };
+      if (photoOk) prof.photo = state.photo;
+      const root = fbApi.ref(fbApi.db);
+      try {
+        await withTimeout(fbApi.update(root, { ["profiles/" + uid]: prof }), 10000);
+      } catch (err) {
+        if (photoOk && /permission/i.test(String(err.message))) {
+          delete prof.photo;
+          cloud.profNoPhoto = true;
+          await withTimeout(fbApi.update(root, { ["profiles/" + uid]: prof }), 10000);
+        } else throw err;
+      }
+      if (cloud.user.email && crypto.subtle) {
+        const h = await sha256Hex("mail:" + cloud.user.email.toLowerCase().trim());
+        const er = fbApi.ref(fbApi.db, "emails/" + h);
+        if (state.findByEmail !== false) await withTimeout(fbApi.set(er, uid), 10000);
+        else await withTimeout(fbApi.remove(er), 10000);
+      }
+      const pr = fbApi.ref(fbApi.db, "presence/" + uid);
+      fbApi.onDisconnect(pr).remove();
+      await fbApi.set(pr, Date.now());
+      soc.sig = sig;
+    }
+
+    function toggleFindByEmail(on) {
+      state.findByEmail = !!on;
+      persist();
+      if (soc.active) publishProfile(true).catch((e) => console.error(e));
+    }
+
+    async function copyGid() {
+      if (!state.gid) return;
+      try { await navigator.clipboard.writeText(state.gid); showToast("📋 গেম আইডি কপি হয়েছে"); }
+      catch (e) { window.prompt("আপনার গেম আইডি:", state.gid); }
+    }
+
+    /* ----- চালু / বন্ধ ----- */
+    async function startSocial() {
+      if (!cloud.user || !cloud.ready || !fbApi || soc.active) return;
+      soc.active = true;
+      const uid = cloud.user.uid;
+      loadRead();
+      try {
+        await ensureGameId();
+        await publishProfile(true);
+      } catch (err) {
+        console.error(err);
+        soc.active = false;
+        showToast("ফ্রেন্ড সিস্টেম চালু হয়নি — ডাটাবেস রুলস আপডেট করুন");
+        return;
+      }
+      const R = (p) => fbApi.ref(fbApi.db, p);
+      const onErr = (e) => console.error(e);
+      soc.unsubs.push(fbApi.onValue(R("friends/" + uid), (s) => { soc.friends = s.val() || {}; syncFriends(); renderSocial(); updateSocialBadge(); }, onErr));
+      soc.unsubs.push(fbApi.onValue(R("requests/" + uid), (s) => { soc.requests = s.val() || {}; Object.keys(soc.requests).forEach(ensureProfile); renderSocial(); updateSocialBadge(); }, onErr));
+      soc.unsubs.push(fbApi.onValue(R("inbox/" + uid), (s) => {
+        const prev = soc.inbox;
+        soc.inbox = s.val() || {};
+        Object.keys(soc.inbox).forEach(ensureProfile);
+        checkInvites(prev);
+        renderSocial();
+        updateSocialBadge();
+      }, onErr));
+      renderProfilePreview();
+      renderSocial();
+    }
+
+    async function stopSocial(removePresence) {
+      soc.unsubs.forEach((u) => { try { u(); } catch (e) {} });
+      soc.unsubs = [];
+      Object.values(soc.presUnsubs).forEach((u) => { try { u(); } catch (e) {} });
+      soc.presUnsubs = {};
+      stopChatListener();
+      const uid = myUid();
+      if (removePresence && uid && fbApi) { try { await fbApi.remove(fbApi.ref(fbApi.db, "presence/" + uid)); } catch (e) {} }
+      Object.assign(soc, { friends: {}, profiles: {}, presence: {}, requests: {}, inbox: {}, chatWith: null, active: false, sig: "" });
+      updateSocialBadge();
+      renderSocial();
+    }
+
+    function ensureProfile(uid) {
+      if (soc.profiles[uid]) return Promise.resolve();
+      if (profPending[uid]) return profPending[uid];
+      profPending[uid] = fbApi.get(fbApi.ref(fbApi.db, "profiles/" + uid))
+        .then((s) => { soc.profiles[uid] = s.val() || { name: "প্লেয়ার" }; })
+        .catch(() => { soc.profiles[uid] = { name: "প্লেয়ার" }; })
+        .then(() => { delete profPending[uid]; renderSocial(); });
+      return profPending[uid];
+    }
+    function profOf(uid) { return soc.profiles[uid] || { name: "..." }; }
+
+    function syncFriends() {
+      Object.keys(soc.friends).forEach((fid) => {
+        ensureProfile(fid);
+        if (!soc.presUnsubs[fid]) {
+          soc.presUnsubs[fid] = fbApi.onValue(fbApi.ref(fbApi.db, "presence/" + fid), (s) => { soc.presence[fid] = !!s.val(); renderSocial(); }, () => {});
+        }
+      });
+      Object.keys(soc.presUnsubs).forEach((fid) => {
+        if (!soc.friends[fid]) { try { soc.presUnsubs[fid](); } catch (e) {} delete soc.presUnsubs[fid]; delete soc.presence[fid]; }
+      });
+    }
+
+    /* ----- ফ্রেন্ড অনুরোধ ----- */
+    async function sendFriendRequest(targetUid) {
+      const me = myUid();
+      if (!me) return;
+      if (targetUid === me) { showToast("এটা তো আপনার নিজের আইডি 😄"); return; }
+      if (soc.friends[targetUid]) { showToast("ইতিমধ্যে আপনারা ফ্রেন্ড"); return; }
+      if (soc.requests[targetUid]) { showToast("এই প্লেয়ার আপনাকে অনুরোধ পাঠিয়েছে — নিচে গ্রহণ করুন"); return; }
+      try {
+        await fbApi.set(fbApi.ref(fbApi.db, "requests/" + targetUid + "/" + me), { ts: Date.now() });
+        showToast("✅ ফ্রেন্ড অনুরোধ পাঠানো হয়েছে");
+      } catch (err) {
+        console.error(err);
+        showToast("অনুরোধ পাঠানো যায়নি — নেট বা রুলস দেখুন");
+      }
+    }
+
+    async function addFriendBy(mode, raw) {
+      const v = String(raw || "").trim();
+      if (!soc.active) { showToast("একটু অপেক্ষা করুন, সিঙ্ক হচ্ছে..."); return; }
+      try {
+        let uid = null;
+        if (mode === "gid") {
+          if (!/^\d{7}$/.test(v)) { showToast("৭ সংখ্যার গেম আইডি লিখুন"); return; }
+          uid = (await withTimeout(fbApi.get(fbApi.ref(fbApi.db, "gameIds/" + v)), 10000)).val();
+          if (!uid) { showToast("এই আইডিতে কোনো প্লেয়ার নেই"); return; }
+        } else {
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { showToast("সঠিক Gmail ঠিকানা লিখুন"); return; }
+          const h = await sha256Hex("mail:" + v.toLowerCase());
+          uid = (await withTimeout(fbApi.get(fbApi.ref(fbApi.db, "emails/" + h)), 10000)).val();
+          if (!uid) { showToast("এই Gmail এ কেউ গেমে নেই, বা সে খোঁজা বন্ধ রেখেছে"); return; }
+        }
+        await sendFriendRequest(uid);
+      } catch (err) {
+        console.error(err);
+        showToast("খোঁজা যায়নি — নেট বা রুলস দেখুন");
+      }
+    }
+
+    async function acceptFriend(fid) {
+      const me = myUid();
+      const up = {};
+      up["friends/" + me + "/" + fid] = Date.now();
+      up["friends/" + fid + "/" + me] = Date.now();
+      up["requests/" + me + "/" + fid] = null;
+      try { await fbApi.update(fbApi.ref(fbApi.db), up); showToast("🎉 এখন আপনারা ফ্রেন্ড"); }
+      catch (err) { console.error(err); showToast("গ্রহণ করা যায়নি — আবার চেষ্টা করুন"); }
+    }
+    async function declineFriend(fid) {
+      try { await fbApi.remove(fbApi.ref(fbApi.db, "requests/" + myUid() + "/" + fid)); } catch (err) { console.error(err); }
+    }
+    async function removeFriend(fid) {
+      if (!window.confirm((profOf(fid).name || "এই প্লেয়ার") + " কে ফ্রেন্ড তালিকা থেকে সরাবেন?")) return;
+      const me = myUid();
+      const up = {};
+      up["friends/" + me + "/" + fid] = null;
+      up["friends/" + fid + "/" + me] = null;
+      try { await fbApi.update(fbApi.ref(fbApi.db), up); showToast("ফ্রেন্ড সরানো হয়েছে"); }
+      catch (err) { console.error(err); showToast("সরানো যায়নি"); }
+    }
+
+    /* ----- মেসেজ ----- */
+    async function sendDm(fid, text, code) {
+      const me = myUid();
+      const msgText = cleanChat(text);
+      if (!msgText) return;
+      const id = fbApi.push(fbApi.ref(fbApi.db, "chats/" + me + "/" + fid)).key;
+      const ts = Date.now();
+      const msg = { from: me, text: msgText, ts };
+      const inb = { from: me, text: msgText.slice(0, 80), ts };
+      if (code) { msg.code = code; inb.code = code; }
+      const up = {};
+      up["chats/" + me + "/" + fid + "/" + id] = msg;
+      up["chats/" + fid + "/" + me + "/" + id] = msg;
+      up["inbox/" + me + "/" + fid] = inb;
+      up["inbox/" + fid + "/" + me] = inb;
+      await withTimeout(fbApi.update(fbApi.ref(fbApi.db), up), 10000);
+    }
+
+    function stopChatListener() {
+      if (soc.chatUnsub) { try { soc.chatUnsub(); } catch (e) {} }
+      soc.chatUnsub = null;
+      soc.chatToken = null;
+    }
+
+    function appendDm(list, v) {
+      const mine = v.from === myUid();
+      const row = dom("div", "max-width: 82%; padding: 7px 11px; border-radius: 14px; font-size: 13px; line-height: 1.4; word-break: break-word; user-select: text; "
+        + "background: " + (mine ? "rgba(251, 191, 36, 0.2)" : "rgba(0, 0, 0, 0.28)") + "; border: 1px solid " + (mine ? "var(--accent)" : "var(--card-border)") + "; "
+        + (mine ? "align-self: flex-end;" : "align-self: flex-start;"));
+      row.appendChild(dom("div", "", String(v.text || "")));
+      if (v.code) {
+        const age = Date.now() - v.ts;
+        if (!mine && age < 10 * 60 * 1000) row.appendChild(btn("▶ যোগ দিন", "margin-top: 6px; padding: 6px 12px; font-size: 12px;", () => acceptInvite(v.code), "btn-primary-gold"));
+        else row.appendChild(dom("div", "font-size: 10.5px; color: var(--text-muted); margin-top: 3px;", age < 10 * 60 * 1000 ? "রুম কোড: " + v.code : "আমন্ত্রণের সময় শেষ"));
+      }
+      const stick = list.scrollTop + list.clientHeight >= list.scrollHeight - 40;
+      list.appendChild(row);
+      if (stick || mine) list.scrollTop = list.scrollHeight;
+    }
+
+    function openChat(fid) {
+      const me = myUid();
+      stopChatListener();
+      soc.chatWith = fid;
+      const body = document.getElementById("social-body");
+      body.innerHTML = "";
+      const p = profOf(fid);
+      const head = dom("div", "display: flex; align-items: center; gap: 10px;");
+      head.appendChild(btn("←", "padding: 6px 12px; font-size: 14px;", () => { closeChatView(); }));
+      const av = dom("div", "width: 34px; height: 34px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 19px; overflow: hidden;");
+      paintAvatar(av, AVATARS.includes(p.avatar) ? p.avatar : "🦁", p.photo, true);
+      head.appendChild(av);
+      head.appendChild(dom("div", "font-weight: 900; font-size: 14px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;", p.name || "প্লেয়ার"));
+      head.appendChild(btn("🎮", "padding: 6px 12px; font-size: 14px;", () => inviteFriend(fid)));
+      body.appendChild(head);
+      const list = dom("div", "display: flex; flex-direction: column; gap: 6px; height: 34dvh; overflow-y: auto; padding: 4px 2px;");
+      body.appendChild(list);
+      const row = dom("div", "display: flex; gap: 8px;");
+      const input = dom("input", "flex: 1; min-width: 0; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--card-border); background: rgba(0,0,0,0.25); color: inherit; font: inherit; font-size: 14px; user-select: text;");
+      input.type = "text"; input.maxLength = 200; input.placeholder = "মেসেজ লিখুন..."; input.autocomplete = "off";
+      const send = async () => {
+        const t = input.value;
+        if (!cleanChat(t)) return;
+        input.value = "";
+        try { await sendDm(fid, t); } catch (err) { console.error(err); showToast("মেসেজ যায়নি — নেট বা রুলস দেখুন"); }
+      };
+      input.onkeydown = (e) => { if (e.key === "Enter") send(); };
+      row.appendChild(input);
+      row.appendChild(btn("পাঠান", "padding: 0 16px; font-size: 14px;", send, "btn-primary-gold"));
+      body.appendChild(row);
+      markRead(fid);
+      const token = {};
+      soc.chatToken = token;
+      const q = fbApi.query(fbApi.ref(fbApi.db, "chats/" + me + "/" + fid), fbApi.limitToLast(60));
+      soc.chatUnsub = fbApi.onChildAdded(q, (s) => {
+        if (soc.chatToken !== token || !socOpen()) return;
+        const v = s.val();
+        if (!v) return;
+        appendDm(list, v);
+        if (v.from !== me) markRead(fid);
+      }, (e) => console.error(e));
+      setTimeout(() => input.focus(), 60);
+    }
+
+    function closeChatView() {
+      stopChatListener();
+      soc.chatWith = null;
+      renderSocial();
+    }
+
+    /* ----- খেলতে ডাকা ----- */
+    async function inviteFriend(fid) {
+      if (!navigator.onLine) { showToast("ইন্টারনেট নেই"); return; }
+      try {
+        if (!(online.active && !online.started && online.code)) {
+          if (online.active) { showToast("চলমান অনলাইন ম্যাচ শেষ করে ডাকুন"); return; }
+          state.mode = "Play with Friends";
+          state.playerCount = 2;
+          await openOnlineRoom(false);
+          if (!(online.active && online.code)) return;
+        }
+        await sendDm(fid, "🎮 খেলতে আসো! রুম কোড: " + online.code, online.code);
+        showToast("🎮 আমন্ত্রণ পাঠানো হয়েছে — রুমে অপেক্ষা করুন");
+        closeModal("modal-social");
+      } catch (err) {
+        console.error(err);
+        showToast("আমন্ত্রণ পাঠানো যায়নি");
+      }
+    }
+
+    function acceptInvite(code) {
+      document.querySelectorAll(".invite-banner").forEach((x) => x.remove());
+      if (document.getElementById("screen-game").classList.contains("active")) { showToast("চলমান খেলা শেষ করে যোগ দিন"); return; }
+      if (online.active) { showToast("আপনি ইতিমধ্যে একটি রুমে আছেন"); return; }
+      closeModal("modal-social");
+      state.mode = "Play with Friends";
+      joinOnlineRoom(code);
+    }
+
+    async function showInviteBanner(fid, code) {
+      if (online.active) return;
+      if (document.getElementById("screen-game").classList.contains("active")) return;
+      await ensureProfile(fid);
+      const shell = document.getElementById("app-shell");
+      shell.querySelectorAll(".invite-banner").forEach((x) => x.remove());
+      const b = dom("div", "position: absolute; top: 10px; left: 10px; right: 10px; z-index: 120; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 16px; background: var(--card-bg); border: 1px solid var(--accent); box-shadow: 0 8px 24px rgba(0,0,0,0.5);");
+      b.className = "invite-banner";
+      b.appendChild(dom("div", "flex: 1; min-width: 0; font-size: 12.5px; font-weight: 800; line-height: 1.35;", "🎮 " + (profOf(fid).name || "বন্ধু") + " আপনাকে খেলতে ডাকছে"));
+      b.appendChild(btn("যোগ দিন", "padding: 8px 12px; font-size: 12px;", () => acceptInvite(code), "btn-primary-gold"));
+      b.appendChild(btn("✕", "padding: 6px 10px; font-size: 12px;", () => b.remove()));
+      shell.appendChild(b);
+      setTimeout(() => b.remove(), 25000);
+    }
+
+    function checkInvites(prev) {
+      const me = myUid();
+      Object.keys(soc.inbox).forEach((fid) => {
+        const v = soc.inbox[fid];
+        if (!v || !v.code || v.from === me) return;
+        const old = prev && prev[fid];
+        if (old && old.ts === v.ts) return;
+        const key = fid + ":" + v.ts;
+        if (Date.now() - v.ts > 5 * 60 * 1000 || soc.seenInvites[key]) return;
+        soc.seenInvites[key] = true;
+        showInviteBanner(fid, v.code);
+      });
+    }
+
+    /* ----- স্ক্রিন ----- */
+    function openSocial(tab) {
+      if (tab) soc.tab = tab;
+      stopChatListener();
+      soc.chatWith = null;
+      openModal("modal-social");
+      if (cloud.user && cloud.ready && !soc.active) startSocial();
+      renderSocial();
+    }
+    function setSocTab(t) { stopChatListener(); soc.chatWith = null; soc.tab = t; renderSocial(); }
+
+    function socAvatar(p, size) {
+      const av = dom("div", "width: " + size + "px; height: " + size + "px; border-radius: " + Math.round(size * 0.32) + "px; display: flex; align-items: center; justify-content: center; font-size: " + Math.round(size * 0.55) + "px; flex-shrink: 0; overflow: hidden;");
+      paintAvatar(av, AVATARS.includes(p.avatar) ? p.avatar : "🦁", p.photo, true);
+      return av;
+    }
+
+    function renderSocial() {
+      const body = document.getElementById("social-body");
+      if (!body || !socOpen() || soc.chatWith) return;
+      const nReq = Object.keys(soc.requests).length;
+      const nUnread = Object.keys(soc.inbox).filter(isUnread).length;
+      const tf = document.getElementById("soc-tab-friends");
+      const tm = document.getElementById("soc-tab-msgs");
+      tf.classList.toggle("active-choice", soc.tab === "friends");
+      tm.classList.toggle("active-choice", soc.tab === "msgs");
+      tf.textContent = "👥 ফ্রেন্ড" + (nReq ? " (" + nReq + ")" : "");
+      tm.textContent = "💬 মেসেজ" + (nUnread ? " (" + nUnread + ")" : "");
+      body.innerHTML = "";
+      if (!cloud.user) {
+        const c = dom("div", "padding: 18px 14px; text-align: center; display: flex; flex-direction: column; gap: 12px;");
+        c.className = "glass-card";
+        c.appendChild(dom("div", "font-size: 13px; line-height: 1.5; color: var(--text-muted); font-weight: 700;", "ফ্রেন্ড যোগ করা, মেসেজ পাঠানো আর একসাথে খেলার জন্য আগে Google দিয়ে লগইন করুন।"));
+        c.appendChild(btn("🔐 Google দিয়ে লগইন", "padding: 12px; font-size: 14px;", () => { cloudSignIn(); }, "btn-primary-gold"));
+        body.appendChild(c);
+        return;
+      }
+      if (!soc.active) {
+        body.appendChild(dom("div", "text-align: center; padding: 22px 0; font-size: 12.5px; color: var(--text-muted); font-weight: 700;", "সিঙ্ক হচ্ছে..."));
+        return;
+      }
+      if (soc.tab === "friends") renderFriendsTab(body); else renderMsgsTab(body);
+    }
+
+    function renderFriendsTab(body) {
+      // আমার আইডি
+      const idCard = dom("div", "padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;");
+      idCard.className = "glass-card";
+      const l = dom("div");
+      l.appendChild(dom("div", "font-size: 10.5px; color: var(--text-muted); font-weight: 700;", "🆔 আমার গেম আইডি"));
+      l.appendChild(dom("div", "font-size: 20px; font-weight: 900; letter-spacing: 2px; color: var(--accent);", state.gid || "..."));
+      idCard.appendChild(l);
+      idCard.appendChild(btn("📋 কপি", "padding: 8px 12px; font-size: 12px;", copyGid));
+      body.appendChild(idCard);
+
+      // ফ্রেন্ড যোগ
+      const add = dom("div", "padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;");
+      add.className = "glass-card";
+      add.appendChild(dom("div", "font-size: 12px; font-weight: 800; color: var(--text-secondary);", "➕ ফ্রেন্ড যোগ করুন"));
+      const seg = dom("div", "display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;");
+      [["gid", "🆔 আইডি"], ["google", "🔵 Google"], ["facebook", "📘 Facebook"]].forEach(([m, label]) => {
+        const b = btn(label, "padding: 8px 2px; font-size: 11.5px; font-weight: 800;", () => { soc.addMode = m; renderSocial(); }, "selectable-option" + (soc.addMode === m ? " active-choice" : ""));
+        seg.appendChild(b);
+      });
+      add.appendChild(seg);
+      if (soc.addMode === "facebook") {
+        add.appendChild(dom("div", "font-size: 11.5px; line-height: 1.5; color: var(--text-muted); font-weight: 700;", "Facebook ফ্রেন্ড যোগ করা Facebook লগইন চালুর সাথে আসবে। এর মধ্যে আইডি বা Gmail দিয়ে যোগ করুন।"));
+      } else {
+        const row = dom("div", "display: flex; gap: 8px;");
+        const input = dom("input", "flex: 1; min-width: 0; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--card-border); background: rgba(0,0,0,0.25); color: inherit; font: inherit; font-size: 14px; user-select: text;");
+        input.autocomplete = "off";
+        if (soc.addMode === "gid") { input.type = "text"; input.inputMode = "numeric"; input.maxLength = 7; input.placeholder = "বন্ধুর ৭ সংখ্যার গেম আইডি"; }
+        else { input.type = "email"; input.maxLength = 80; input.placeholder = "বন্ধুর Gmail ঠিকানা"; }
+        const go = () => { addFriendBy(soc.addMode, input.value).then(() => { input.value = ""; }); };
+        input.onkeydown = (e) => { if (e.key === "Enter") go(); };
+        row.appendChild(input);
+        row.appendChild(btn("পাঠান", "padding: 0 14px; font-size: 13px;", go, "btn-primary-gold"));
+        add.appendChild(row);
+      }
+      body.appendChild(add);
+
+      // অনুরোধ
+      const reqs = Object.keys(soc.requests);
+      if (reqs.length) {
+        body.appendChild(dom("div", "font-size: 12px; font-weight: 800; color: var(--text-secondary);", "📩 ফ্রেন্ড অনুরোধ (" + reqs.length + ")"));
+        reqs.forEach((fid) => {
+          const p = profOf(fid);
+          const r = dom("div", "padding: 8px 10px; display: flex; align-items: center; gap: 10px;");
+          r.className = "glass-card";
+          r.appendChild(socAvatar(p, 38));
+          const t = dom("div", "flex: 1; min-width: 0;");
+          t.appendChild(dom("div", "font-weight: 800; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;", p.name || "প্লেয়ার"));
+          t.appendChild(dom("div", "font-size: 10.5px; color: var(--text-muted);", p.gid ? "আইডি: " + p.gid : ""));
+          r.appendChild(t);
+          r.appendChild(btn("✔", "padding: 8px 12px; font-size: 13px;", () => acceptFriend(fid), "btn-primary-gold"));
+          r.appendChild(btn("✕", "padding: 8px 11px; font-size: 13px;", () => declineFriend(fid)));
+          body.appendChild(r);
+        });
+      }
+
+      // ফ্রেন্ড তালিকা
+      const fl = Object.keys(soc.friends).sort((a, b) => (soc.presence[b] ? 1 : 0) - (soc.presence[a] ? 1 : 0));
+      body.appendChild(dom("div", "font-size: 12px; font-weight: 800; color: var(--text-secondary);", "👥 আমার ফ্রেন্ড (" + fl.length + ")"));
+      if (!fl.length) body.appendChild(dom("div", "text-align: center; font-size: 12px; color: var(--text-muted); padding: 10px 0; font-weight: 700;", "এখনো কোনো ফ্রেন্ড নেই। উপরে আইডি বা Gmail দিয়ে যোগ করুন।"));
+      fl.forEach((fid) => {
+        const p = profOf(fid);
+        const on = !!soc.presence[fid];
+        const r = dom("div", "padding: 8px 10px; display: flex; align-items: center; gap: 8px;");
+        r.className = "glass-card";
+        r.appendChild(socAvatar(p, 38));
+        const t = dom("div", "flex: 1; min-width: 0;");
+        t.appendChild(dom("div", "font-weight: 800; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;", p.name || "প্লেয়ার"));
+        t.appendChild(dom("div", "font-size: 10.5px; font-weight: 700; color: " + (on ? "#34d399" : "var(--text-muted)") + ";", on ? "🟢 অনলাইন" : "⚪ অফলাইন"));
+        r.appendChild(t);
+        r.appendChild(btn("💬", "padding: 8px 10px; font-size: 14px;", () => openChat(fid)));
+        r.appendChild(btn("🎮", "padding: 8px 10px; font-size: 14px;", () => inviteFriend(fid)));
+        r.appendChild(btn("✕", "padding: 8px 9px; font-size: 12px;", () => removeFriend(fid)));
+        body.appendChild(r);
+      });
+    }
+
+    function renderMsgsTab(body) {
+      const ids = Object.keys(soc.inbox).filter((fid) => soc.friends[fid]).sort((a, b) => soc.inbox[b].ts - soc.inbox[a].ts);
+      if (!ids.length) {
+        body.appendChild(dom("div", "text-align: center; font-size: 12.5px; color: var(--text-muted); padding: 26px 0; font-weight: 700; line-height: 1.6;", "এখনো কোনো মেসেজ নেই। ফ্রেন্ড ট্যাব থেকে 💬 চেপে মেসেজ পাঠান।"));
+        return;
+      }
+      ids.forEach((fid) => {
+        const p = profOf(fid);
+        const v = soc.inbox[fid];
+        const unread = isUnread(fid);
+        const r = dom("div", "padding: 8px 10px; display: flex; align-items: center; gap: 10px; cursor: pointer;");
+        r.className = "glass-card";
+        r.onclick = () => openChat(fid);
+        r.appendChild(socAvatar(p, 40));
+        const t = dom("div", "flex: 1; min-width: 0;");
+        t.appendChild(dom("div", "font-weight: 800; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;", p.name || "প্লেয়ার"));
+        t.appendChild(dom("div", "font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: " + (unread ? "var(--text-primary)" : "var(--text-muted)") + "; font-weight: " + (unread ? "800" : "600") + ";", (v.from === myUid() ? "আপনি: " : "") + String(v.text || "")));
+        r.appendChild(t);
+        if (unread) r.appendChild(dom("div", "width: 10px; height: 10px; border-radius: 50%; background: #ef4444; flex-shrink: 0;"));
+        body.appendChild(r);
+      });
+    }
+
+
 
     /* ---------- confetti ---------- */
     function launchConfetti() {
