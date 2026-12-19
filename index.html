@@ -506,6 +506,62 @@
     .dice-cube[data-dice="ruby"] .dice-pip.pip-accent,
     .dice-cube[data-dice="sapphire"] .dice-pip.pip-accent { background: #fde047; }
 
+    /* ---- রয়্যাল ডাইস (ছবির ডিজাইন অনুযায়ী) ---- */
+    .dice-cube[data-dice="royalgold"], .dice-cube[data-dice="crystal"], .dice-cube[data-dice="rubystar"],
+    .dice-cube[data-dice="rainbow"], .dice-cube[data-dice="steampunk"], .dice-cube[data-dice="royalpurple"] { position: relative; }
+    .dice-cube[data-dice="royalgold"] .dice-pip.pip-accent, .dice-cube[data-dice="crystal"] .dice-pip.pip-accent,
+    .dice-cube[data-dice="rubystar"] .dice-pip.pip-accent, .dice-cube[data-dice="rainbow"] .dice-pip.pip-accent,
+    .dice-cube[data-dice="steampunk"] .dice-pip.pip-accent, .dice-cube[data-dice="royalpurple"] .dice-pip.pip-accent { background: var(--pip-color); }
+
+    .dice-cube[data-dice="royalgold"] {
+      background: linear-gradient(145deg, #fff3b0 0%, #f6c343 40%, #b8760f 100%);
+      --pip-color: #c1121f; --dice-shadow: #7a4a08; border-color: #fff7c2;
+    }
+    .dice-cube[data-dice="royalgold"] .dice-pip { box-shadow: inset 0 1px 2px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,235,150,0.7); }
+    .dice-cube[data-dice="royalgold"]::after {
+      content: "👑"; position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+      font-size: 14px; line-height: 1; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.5)); pointer-events: none;
+    }
+
+    .dice-cube[data-dice="crystal"] {
+      background: linear-gradient(145deg, rgba(224,247,255,0.95) 0%, rgba(125,211,252,0.85) 45%, rgba(14,116,144,0.85) 100%);
+      --pip-color: #22d3ee; --dice-shadow: #0c4a6e; border-color: #e0f7ff;
+      box-shadow: 0 3px 0 var(--dice-shadow), 0 6px 12px rgba(0,0,0,0.42), inset 0 0 10px rgba(255,255,255,0.7);
+    }
+    .dice-cube[data-dice="crystal"] .dice-pip { box-shadow: 0 0 6px #67e8f9, inset 0 0 3px #ffffff; border: 1px solid #e0f7ff; }
+
+    .dice-cube[data-dice="rubystar"] {
+      background: radial-gradient(circle at 30% 25%, #ef4444 0%, #b91c1c 55%, #7f1d1d 100%);
+      --pip-color: #fbbf24; --dice-shadow: #450a0a; border: 2px solid #f6c343;
+    }
+    .dice-cube[data-dice="rubystar"] .dice-pip {
+      border-radius: 0;
+      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    }
+
+    .dice-cube[data-dice="rainbow"] {
+      background: linear-gradient(135deg, #f472b6 0%, #fbbf24 25%, #4ade80 50%, #38bdf8 75%, #a78bfa 100%);
+      --pip-color: #ffffff; --dice-shadow: #6d28d9; border-color: rgba(255,255,255,0.9);
+    }
+    .dice-cube[data-dice="rainbow"] .dice-pip { box-shadow: 0 0 6px #ffffff, 0 0 2px #ffffff; }
+
+    .dice-cube[data-dice="steampunk"] {
+      background:
+        radial-gradient(circle at 4px 4px, #f3d28a 1.4px, transparent 2px),
+        radial-gradient(circle at calc(100% - 4px) 4px, #f3d28a 1.4px, transparent 2px),
+        radial-gradient(circle at 4px calc(100% - 4px), #f3d28a 1.4px, transparent 2px),
+        radial-gradient(circle at calc(100% - 4px) calc(100% - 4px), #f3d28a 1.4px, transparent 2px),
+        radial-gradient(circle at 30% 25%, #b9822f 0%, #7c4a14 60%, #3b2108 100%);
+      --pip-color: #2b1503; --dice-shadow: #2b1503; border: 2px solid #d4a24a;
+    }
+    .dice-cube[data-dice="steampunk"] .dice-pip { box-shadow: 0 0 0 2px #c58a3a, inset 0 1px 3px rgba(0,0,0,0.7); }
+
+    .dice-cube[data-dice="royalpurple"] {
+      background: linear-gradient(145deg, #9333ea 0%, #581c87 55%, #2e1065 100%);
+      --pip-color: #fcd34d; --dice-shadow: #1e0a3c; border: 2px solid #f6c343;
+    }
+    .dice-cube[data-dice="royalpurple"] .dice-pip { border-radius: 0; clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); }
+
     .action-roll-btn.ready-pulse {
       animation: rollPulse 0.85s infinite alternate ease-in-out;
     }
@@ -628,6 +684,21 @@
       gap: 15%;
       padding: 16%;
       box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.25);
+    }
+
+    /* ---- রয়েল ঘর (ছবির ঘর) ---- */
+    .home-yard { position: relative; }
+    .home-yard .yard-art { display: none; }
+    .home-yard[data-yard="royal"] .yard-art {
+      display: block; position: absolute; left: 4%; right: 4%; top: 4%; bottom: 4%;
+      width: 92%; height: 92%; object-fit: contain; pointer-events: none; z-index: 1;
+      filter: drop-shadow(0 3px 3px rgba(0,0,0,0.4));
+    }
+    #board-frame.flip .home-yard[data-yard="royal"] .yard-art { transform: rotate(180deg); }
+    .home-yard[data-yard="royal"] .home-yard-box { background: transparent; box-shadow: none; position: relative; z-index: 2; }
+    .home-yard[data-yard="royal"] .yard-socket {
+      background-color: rgba(0,0,0,0.28) !important; border: 1.5px solid rgba(255,255,255,0.75);
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.5), 0 0 0 1px rgba(0,0,0,0.25);
     }
 
     .yard-socket {
@@ -781,6 +852,21 @@
       height: 55%;
       margin: -2px;
     }
+
+    /* ---- রয়েল গুটি (ছবির গুটি) ---- */
+    .shield-token[data-skin] .shield-rim { display: none; }
+    .shield-token[data-skin] .skin-img {
+      position: absolute; left: 50%; bottom: -2px; height: 185%; width: auto; max-width: none;
+      transform: translateX(-50%); pointer-events: none; user-select: none; -webkit-user-drag: none;
+      filter: drop-shadow(0 1.5px 1.5px rgba(0,0,0,0.55));
+    }
+    .shield-token.token-movable[data-skin] .skin-img {
+      filter: drop-shadow(0 0 2px #ffffff) drop-shadow(0 0 5px var(--tc, #fde047));
+    }
+    #board-frame.flip .shield-token[data-skin] .skin-img {
+      bottom: auto; top: -2px; transform: translateX(-50%) rotate(180deg);
+    }
+    .shield-token[data-skin].skin-prev { width: 22px; height: 26px; max-width: none; max-height: none; margin-top: 12px; }
 
     /* =========================================================================
        6. MODALS & FLOATING EMOJI REACTIONS
@@ -2467,6 +2553,18 @@
       wrap.dataset.shape = (opts && opts.shape) || state.tokenShape;
       wrap.dataset.rim = (opts && opts.rim) || state.tokenRim;
 
+      const skinKey = (opts && opts.skin) || state.tokenSkin;
+      if (skinKey && skinKey !== "none" && TOKEN_SKINS[skinKey] && TOKEN_SKINS[skinKey].map[color]) {
+        wrap.dataset.skin = skinKey;
+        const im = document.createElement("img");
+        im.className = "skin-img";
+        im.alt = "";
+        im.draggable = false;
+        im.src = "assets/pawn_" + TOKEN_SKINS[skinKey].map[color] + ".webp";
+        wrap.appendChild(im);
+        return wrap;
+      }
+
       const rim = document.createElement("div");
       rim.className = "shield-rim";
 
@@ -2571,6 +2669,14 @@
         socket.style.backgroundColor = cssColor;
         box.appendChild(socket);
       }
+      const art = document.createElement("img");
+      art.className = "yard-art";
+      art.alt = "";
+      art.draggable = false;
+      art.dataset.src = "assets/cot_" + YARD_ART[color] + ".webp";
+      yard.dataset.yard = state.yardStyle;
+      if (state.yardStyle === "royal") art.src = art.dataset.src;
+      yard.appendChild(art);
       yard.appendChild(box);
       return yard;
     }
@@ -3166,7 +3272,7 @@
     const ADMIN_HASH = "d6df1f9c09fc330e024715f730b4c2b0921b43a80207fb5fe061033371f9e9c5";
 
     Object.assign(state, { photo: "", photoSrc: "", playerName: "প্লেয়ার", avatar: "🦁", dailyDay: "", stats: { played: 0, wins: 0 }, statsOn: { played: 0, wins: 0 }, history: [],
-      tokenShape: "shield", tokenCrest: "mix", tokenRim: "team", btnStyle: "classic", diceStyle: "classic" });
+      tokenShape: "shield", tokenCrest: "mix", tokenRim: "team", btnStyle: "classic", diceStyle: "classic", tokenSkin: "none", yardStyle: "classic" });
     let pendingAvatar = "🦁";
 
     function cleanName(v) {
@@ -3186,7 +3292,7 @@
           vibe: document.getElementById("opt-vibe-toggle").checked,
           name: state.playerName, avatar: state.avatar, photo: state.photo, photoSrc: state.photoSrc, gid: state.gid, findByEmail: state.findByEmail, stats: state.stats, statsOn: state.statsOn, history: state.history,
           tokenShape: state.tokenShape, tokenCrest: state.tokenCrest, tokenRim: state.tokenRim,
-          btnStyle: state.btnStyle, diceStyle: state.diceStyle
+          btnStyle: state.btnStyle, diceStyle: state.diceStyle, tokenSkin: state.tokenSkin, yardStyle: state.yardStyle
         }));
       } catch (e) { /* storage unavailable (private mode): game still works */ }
       scheduleCloudSave();
@@ -3230,6 +3336,8 @@
         try { if (!localStorage.getItem("ludoRimMig")) { localStorage.setItem("ludoRimMig", "1"); if (d.tokenRim === "gold") state.tokenRim = "team"; } } catch (e) { /* ignore */ }
         state.btnStyle = pickKey(BTN_STYLES, d.btnStyle, "classic");
         state.diceStyle = pickKey(DICE_STYLES, d.diceStyle, "classic");
+        state.tokenSkin = pickKey(TOKEN_SKINS, d.tokenSkin, "none");
+        state.yardStyle = pickKey(YARD_STYLES, d.yardStyle, "classic");
         document.getElementById("opt-sound-toggle").checked = d.sound !== false;
         document.getElementById("opt-vibe-toggle").checked = d.vibe !== false;
       }
@@ -3640,8 +3748,18 @@
     const DICE_STYLES = {
       classic: { name: "থিম" }, ivory: { name: "আইভরি" }, gold: { name: "সোনালি" },
       dark: { name: "কালো" }, ruby: { name: "রুবি" }, sapphire: { name: "নীলা" },
-      round: { name: "গোল" }, glass: { name: "গ্লাস" }
+      round: { name: "গোল" }, glass: { name: "গ্লাস" },
+      royalgold: { name: "গোল্ডেন রয়্যাল" }, crystal: { name: "ক্রিস্টাল" }, rubystar: { name: "রুবি স্টার" },
+      rainbow: { name: "রেইনবো" }, steampunk: { name: "স্টিমপাঙ্ক" }, royalpurple: { name: "রয়্যাল পার্পল" }
     };
+    // ছবির গুটি: কোন দলের জন্য কোন ছবি
+    const TOKEN_SKINS = {
+      none:   { name: "ক্লাসিক শিল্ড", map: {} },
+      royal:  { name: "রয়্যাল গুটি", map: { red: "red", green: "green", yellow: "gold", blue: "blue" } },
+      royal2: { name: "রয়্যাল ২", map: { red: "pink", green: "cyan", yellow: "orange", blue: "purple" } }
+    };
+    const YARD_STYLES = { classic: { name: "ক্লাসিক" }, royal: { name: "রয়্যাল ঘর" } };
+    const YARD_ART = { red: "red", green: "green", yellow: "gold", blue: "blue" };
 
     function pickKey(map, v, def) {
       return (typeof v === "string" && Object.prototype.hasOwnProperty.call(map, v)) ? v : def;
@@ -3678,6 +3796,11 @@
       });
       document.querySelectorAll("#screen-game .action-roll-btn").forEach((b) => { b.dataset.btn = state.btnStyle; });
       document.querySelectorAll("#screen-game .dice-cube").forEach((d) => { d.dataset.dice = state.diceStyle; });
+      document.querySelectorAll("#screen-game .home-yard").forEach((y) => {
+        y.dataset.yard = state.yardStyle;
+        const art = y.querySelector(".yard-art");
+        if (art && state.yardStyle === "royal" && !art.getAttribute("src")) art.src = art.dataset.src;
+      });
       if (document.getElementById("screen-game").classList.contains("active")) drawAllShieldTokens();
     }
 
@@ -3694,8 +3817,9 @@
     function mkTokenPreview(color, crest, shape, rim) {
       const holder = document.createElement("div");
       holder.style.cssText = "width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; margin: 0 auto;";
-      const t = createShieldTokenElement(color, crest, { shape: shape, rim: rim });
+      const t = createShieldTokenElement(color, crest, { shape: shape, rim: rim, skin: arguments.length > 4 ? arguments[4] : "none" });
       t.style.cursor = "default";
+      if (t.dataset.skin) { t.classList.add("skin-prev"); holder.style.height = "44px"; }
       holder.appendChild(t);
       return holder;
     }
@@ -3757,13 +3881,27 @@
       const pv = document.getElementById("style-preview");
       pv.innerHTML = "";
       ["red", "green", "yellow", "blue"].forEach((c, i) => {
-        pv.appendChild(mkTokenPreview(c, crestFor(i), state.tokenShape, state.tokenRim));
+        pv.appendChild(mkTokenPreview(c, crestFor(i), state.tokenShape, state.tokenRim, state.tokenSkin));
       });
       pv.appendChild(mkBtnPreview(state.btnStyle));
       pv.appendChild(mkDicePreview(state.diceStyle));
 
       const host = document.getElementById("style-body");
       host.innerHTML = "";
+      addStyleSection(host, "⭐ রয়্যাল গুটি (ছবির গুটি — নিলে নিচের আকৃতি/বর্ডার/চিহ্ন কাজ করবে না)", TOKEN_SKINS, state.tokenSkin, "tokenSkin",
+        (k) => {
+          if (k === "none") return mkTokenPreview("red", crestFor(0), state.tokenShape, state.tokenRim, "none");
+          const w = document.createElement("div");
+          w.style.cssText = "display: flex; gap: 1px; align-items: flex-end; height: 38px;";
+          ["red", "green", "yellow", "blue"].forEach((c) => {
+            const im = document.createElement("img");
+            im.src = "assets/pawn_" + TOKEN_SKINS[k].map[c] + ".webp";
+            im.alt = "";
+            im.style.cssText = "height: 36px; width: auto;";
+            w.appendChild(im);
+          });
+          return w;
+        });
       addStyleSection(host, "১. গুটির আকৃতি", TOKEN_SHAPES, state.tokenShape, "tokenShape",
         (k) => mkTokenPreview("red", crestFor(0), k, state.tokenRim));
       addStyleSection(host, "২. গুটির বর্ডার", TOKEN_RIMS, state.tokenRim, "tokenRim",
@@ -3772,6 +3910,20 @@
         (k) => mkTokenPreview("green", crestChar(k, 0), state.tokenShape, state.tokenRim));
       addStyleSection(host, "৪. চাল বাটন", BTN_STYLES, state.btnStyle, "btnStyle", mkBtnPreview);
       addStyleSection(host, "৫. ডাইস", DICE_STYLES, state.diceStyle, "diceStyle", mkDicePreview);
+      addStyleSection(host, "৬. ঘরের ডিজাইন", YARD_STYLES, state.yardStyle, "yardStyle", (k) => {
+        const w = document.createElement("div");
+        if (k === "royal") {
+          const im = document.createElement("img");
+          im.src = "assets/cot_red.webp"; im.alt = ""; im.style.cssText = "height: 36px; width: auto;";
+          w.appendChild(im);
+        } else {
+          w.style.cssText = "width: 34px; height: 34px; border-radius: 6px; background: var(--c-red); display: flex; align-items: center; justify-content: center;";
+          const pad = document.createElement("div");
+          pad.style.cssText = "width: 20px; height: 20px; border-radius: 5px; background: #fff6e0;";
+          w.appendChild(pad);
+        }
+        return w;
+      });
 
       if (modalBox) modalBox.scrollTop = scroll;
     }
@@ -4168,7 +4320,7 @@
         coins: state.coins, gems: state.gems, dailyDay: state.dailyDay || "",
         theme: state.themeKey, stats: state.stats, statsOn: state.statsOn, history: state.history,
         tokenShape: state.tokenShape, tokenCrest: state.tokenCrest, tokenRim: state.tokenRim,
-        btnStyle: state.btnStyle, diceStyle: state.diceStyle, updatedAt: Date.now()
+        btnStyle: state.btnStyle, diceStyle: state.diceStyle, tokenSkin: state.tokenSkin, yardStyle: state.yardStyle, updatedAt: Date.now()
       };
       return JSON.parse(JSON.stringify(data));
     }
@@ -4243,6 +4395,8 @@
       state.tokenRim = pickKey(TOKEN_RIMS, d.tokenRim, state.tokenRim);
       state.btnStyle = pickKey(BTN_STYLES, d.btnStyle, state.btnStyle);
       state.diceStyle = pickKey(DICE_STYLES, d.diceStyle, state.diceStyle);
+      state.tokenSkin = pickKey(TOKEN_SKINS, d.tokenSkin, state.tokenSkin);
+      state.yardStyle = pickKey(YARD_STYLES, d.yardStyle, state.yardStyle);
       state.dailyClaimed = state.dailyDay === todayKey();
       document.getElementById("daily-reward-btn").textContent = state.dailyClaimed ? "✓ রিওয়ার্ড সংগৃহীত" : document.getElementById("daily-reward-btn").textContent;
       applyTheme(state.themeKey);

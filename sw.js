@@ -1,5 +1,5 @@
 /* Ludo Royal — অফলাইন সাপোর্ট। গেমের ফাইল ক্যাশে রাখে, নেট থাকলে নতুন ভার্সন নেয়। */
-const CACHE = "ludo-royal-v2";
+const CACHE = "ludo-royal-v3";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 self.addEventListener("install", (e) => {
